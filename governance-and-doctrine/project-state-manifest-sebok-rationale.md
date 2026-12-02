@@ -9,7 +9,7 @@ The manifest is a proposed information product serving configuration status repo
 | Draft decision | Relevant SEBoK guidance | Tailoring applied here |
 |---|---|---|
 | Identity, dependencies, template origins and project versions | Configuration Identification addresses selected items, their identifiers, relationships and configuration information. | Identify relevant dependencies and templates and link project copies through source references. Choose the extent of configuration control according to project need. |
-| Version comparisons and history | Configuration Status Accounting provides reporting about configuration information and its evolution. | Display Starting, Currently in use, Last reconcile and Currently found, with dates and provenance where known. The four fields are our dashboard design. |
+| Version comparisons and history | Configuration Status Accounting provides reporting about configuration information and its evolution. | Display Starting, Currently in use, Last reconciled and Domain version, with dates and provenance where known. The four fields are our dashboard design. |
 | Sourced file observations and readable status | Information Management covers information assets and metadata used to retrieve and interpret project information. | Keep locators, revisions, availability and observation times. Link badges to the records needed for inquiry. |
 | Changed inputs and review prompts | Project Assessment and Control connects monitoring with findings, analysis and action disposition. | Preserve the last validation result, explain the changed basis and flag a targeted review. Human disposition or a supported rerun resolves the concern. |
 | Badge counts and flexible labels | Measurement ties indicators to stakeholder questions and understandable measures. | Define open/blocking counts and coverage explicitly. Labels such as Hail Mary provide attributed context; confidence measures need a separately defined basis. |
@@ -24,7 +24,7 @@ The original three comparison fields captured origin and upstream observations. 
 
 An optional `in-use` observation now identifies the version actually applied to the project. Populate it from an inspected project copy or adoption record. A newer upstream release prompts an applicability and impact review. Its discovery supplies no evidence of project adoption.
 
-For the synthetic PER example, Starting is 1.2, Currently in use is 1.2, Last reconcile is 1.3 and Currently found is 1.4. The project workbook separately has revision R03. These distinctions answer different management questions without implying a migration requirement.
+For the synthetic PER example, Starting is 1.2, Currently in use is 1.2, Last reconciled is 1.2 and Domain version is 1.4. The project workbook separately has revision R03. These distinctions answer different management questions without implying a migration requirement.
 
 ## Observations, approvals and baselines
 

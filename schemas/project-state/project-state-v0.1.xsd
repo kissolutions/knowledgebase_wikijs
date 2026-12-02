@@ -28,8 +28,8 @@
     <xs:sequence>
       <xs:element name="starting" type="ps:VersionObservation" minOccurs="0"/>
       <xs:element name="in-use" type="ps:VersionObservation" minOccurs="0"/>
-      <xs:element name="last-reconcile" type="ps:VersionObservation" minOccurs="0"/>
-      <xs:element name="currently-found" type="ps:VersionObservation" minOccurs="0"/>
+      <xs:element name="last-reconciled" type="ps:VersionObservation" minOccurs="0"/>
+      <xs:element name="domain-version" type="ps:VersionObservation" minOccurs="0"/>
     </xs:sequence>
   </xs:group>
 

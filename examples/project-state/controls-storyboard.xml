@@ -12,17 +12,17 @@
       <core name="knowledgebase_wikijs"
             location="https://github.com/kissolutions/knowledgebase_wikijs">
         <starting commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
-        <last-reconcile commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+        <last-reconciled commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
                         observed-at="2026-12-01T19:00:00Z"/>
-        <currently-found commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+        <domain-version commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
                          observed-at="2026-12-02T00:00:00Z" availability="available"/>
         <templates>
           <template id="template-log" name="Project Status Log"
                     location="templates/project-status-log/PROJECT_STATUS_LOG_TEMPLATE.md"
                     project-source-ref="log">
             <starting commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
-            <last-reconcile commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
-            <currently-found commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+            <last-reconciled commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
+            <domain-version commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
                              observed-at="2026-12-02T00:00:00Z" availability="available"/>
           </template>
         </templates>
@@ -30,15 +30,15 @@
       <dependency name="controls-engineering" kind="domain"
                   location="https://github.com/kissolutions/controls-engineering">
         <starting commit="f9b9b1c"/>
-        <last-reconcile commit="f9b9b1c" observed-at="2026-12-01T19:00:00Z"/>
-        <currently-found commit="f9b9b1c" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+        <last-reconciled commit="f9b9b1c" observed-at="2026-12-01T19:00:00Z"/>
+        <domain-version commit="f9b9b1c" observed-at="2026-12-02T00:00:00Z" availability="available"/>
         <templates>
           <template id="template-per" name="Project Engineering Register"
                     project-source-ref="per" note="Synthetic version comparison for this storyboard.">
             <starting version="1.2"/>
             <in-use version="1.2" source-ref="per" note="Synthetic project retains its original template structure."/>
-            <last-reconcile version="1.3" observed-at="2026-12-01T19:00:00Z"/>
-            <currently-found version="1.4"
+            <last-reconciled source-ref="per" version="1.2" observed-at="2026-12-01T19:00:00Z"/>
+            <domain-version version="1.4"
                              location="templates/project-engineering-register/PROJECT_PER_v1.4.xlsx"
                              observed-at="2026-12-02T00:00:00Z" availability="available"/>
           </template>
@@ -47,8 +47,8 @@
                     location="templates/equipment-device-points/Equipment_Device_Points_Template_v1.2.xlsx">
             <starting version="1.2"/>
             <in-use version="1.2" source-ref="edp"/>
-            <last-reconcile version="1.2" observed-at="2026-12-01T19:00:00Z"/>
-            <currently-found version="1.2" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+            <last-reconciled version="1.2" observed-at="2026-12-01T19:00:00Z"/>
+            <domain-version version="1.2" observed-at="2026-12-02T00:00:00Z" availability="available"/>
           </template>
         </templates>
       </dependency>
