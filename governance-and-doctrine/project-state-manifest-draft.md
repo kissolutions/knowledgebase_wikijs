@@ -4,6 +4,8 @@ The Project State Manifest gives tools a readable snapshot of a developing engin
 
 **Status — proposal for storyboarding.** The XML contract and synthetic example are available. Live source adapters, scheduled reconciliation and a dashboard remain to be implemented.
 
+See the [SEBoK design rationale](project-state-manifest-sebok-rationale.md) for the supporting concepts, local design choices and review limitations.
+
 ## Header and dependencies
 
 Start with a project header, similar to source-file declarations and imports. Declare project identity and the framework components used to interpret its records.
@@ -19,10 +21,11 @@ Each dependency can list its relevant template files, including those supplied b
 | Comparison | Meaning |
 |---|---|
 | Starting version | The version or commit used when this project adopted the dependency or instantiated this template. Preserve it across subsequent checks. For a mid-project adoption, record only a known origin. |
+| Currently in use | The version or commit actually applied to this project, supported by the project source or adoption evidence. This can differ from all upstream observations. |
 | Version at last reconcile | The upstream version or commit observed at the preceding recorded reconciliation. |
 | Currently found | The upstream version or commit observed during this reconciliation, with observation time and availability. |
 
-For example, the synthetic PER entry shows Starting 1.2, Last reconcile 1.3, Currently found 1.4. This indicates an upstream change to investigate. The source entry separately records the actual project workbook's own revision, R03. Finding an upstream release does not establish its adoption by the project. If tracking the template version currently adopted by the project is needed later, add it explicitly rather than inferring it from these observations.
+For example, the synthetic PER entry shows Starting 1.2, Last reconcile 1.3, Currently found 1.4. This indicates an upstream change to investigate. The source entry separately records the actual project workbook's own revision, R03. Finding an upstream release does not establish its adoption by the project. The example explicitly records template 1.2 as Currently in use. Reconciliation updates that field only from adoption evidence or inspection of the project copy.
 
 Preserve the starting observation. On a subsequent reconciliation, carry the previous successful Currently found observation into Last reconcile and record the new observation as Currently found. Preserve the prior manifest revision. When a check cannot read the upstream source, record availability and the failed attempt time without claiming a current version; retain the most recent successful upstream observation in Last reconcile. These are proposed reconciler behaviors. The draft schema validates their representation.
 
@@ -50,6 +53,8 @@ Only the header and document identity are mandatory for a minimal manifest. Add 
 Local IDs connect entries within this document. `evidence/@record` identifies the actual originating record, such as a PER issue, scope or WP. `evidence/@revision` identifies the revision applicable to that observation or run. It can differ from the source's latest observed revision.
 
 The schema checks XML structure and basic field types. A consumer also checks that local references resolve to the intended types and reports ambiguous or duplicate source mappings. A well-formed document conveys no engineering acceptance by itself.
+
+Starting version records origin. A formally approved baseline additionally needs scope, authority and evidence of its designation. Use the existing acceptance and baseline references for that purpose.
 
 ## Workflow behavior
 
@@ -104,6 +109,8 @@ PER scope/WP dashboards can be opened through evidence references in this draft.
 ## Reconciliation and archiving
 
 A proposed reconciler reads registered sources and records what it successfully observed. It preserves explicit decisions, identifies differences, refreshes supported observations and records uncertainties. Conflicting declarations remain available for review. An unavailable source keeps its last observation time and availability status visible.
+
+A current snapshot records the project condition. An issued archive preserves that condition at its cutoff. A baseline is a separately authorized configuration reference; package creation alone establishes no baseline.
 
 The complete Project Status Log continues under [P17](project-status-log-standard.md). The manifest's short history provides dashboard context. Include both the complete log and the frozen state manifest when issuing a project archive under the applicable archive contract, alongside the evidence or documented external retention needed to interpret that state.
 
