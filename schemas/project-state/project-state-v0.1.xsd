@@ -13,13 +13,43 @@
     </xs:restriction>
   </xs:simpleType>
 
-  <xs:complexType name="Dependency">
+  <xs:complexType name="VersionObservation">
+    <xs:attribute name="version" type="xs:string"/>
+    <xs:attribute name="commit" type="xs:string"/>
     <xs:attribute name="location" type="xs:anyURI"/>
-    <xs:attribute name="declared-version" type="xs:string"/>
-    <xs:attribute name="declared-commit" type="xs:string"/>
-    <xs:attribute name="observed-version" type="xs:string"/>
-    <xs:attribute name="observed-commit" type="xs:string"/>
+    <xs:attribute name="sha256" type="ps:Sha256"/>
     <xs:attribute name="observed-at" type="xs:dateTime"/>
+    <xs:attribute name="availability" type="xs:string"/>
+    <xs:attribute name="note" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:group name="VersionComparison">
+    <xs:sequence>
+      <xs:element name="starting" type="ps:VersionObservation" minOccurs="0"/>
+      <xs:element name="last-reconcile" type="ps:VersionObservation" minOccurs="0"/>
+      <xs:element name="currently-found" type="ps:VersionObservation" minOccurs="0"/>
+    </xs:sequence>
+  </xs:group>
+
+  <xs:complexType name="Template">
+    <xs:sequence><xs:group ref="ps:VersionComparison"/></xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="location" type="xs:anyURI"/>
+    <xs:attribute name="project-source-ref" type="xs:IDREF"/>
+    <xs:attribute name="note" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="Dependency">
+    <xs:sequence>
+      <xs:group ref="ps:VersionComparison"/>
+      <xs:element name="templates" minOccurs="0">
+        <xs:complexType><xs:sequence>
+          <xs:element name="template" type="ps:Template" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="location" type="xs:anyURI"/>
     <xs:attribute name="note" type="xs:string"/>
   </xs:complexType>
 

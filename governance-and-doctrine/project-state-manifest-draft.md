@@ -11,8 +11,22 @@ Start with a project header, similar to source-file declarations and imports. De
 - Every manifest declares `knowledgebase_wikijs` as its core dependency.
 - Declare each participating domain, including multiple domains when applicable.
 - Declare applicable templates or other components when their versions matter.
-- Record declared versions or commits and the versions or commits actually observed. Preserve that distinction during reconciliation.
+- Record Starting version, Version at last reconcile and Currently found for dependencies and their relevant template files.
 - Keep project manifest revisions, template versions, framework commits and project file revisions in their respective fields.
+
+Each dependency can list its relevant template files, including those supplied by the core. Use a stable local template ID and readable name, the repository-relative source path, and an optional reference to the instantiated project file in Sources. A versioned filename belongs in the particular observation's location when it changes between releases.
+
+| Comparison | Meaning |
+|---|---|
+| Starting version | The version or commit used when this project adopted the dependency or instantiated this template. Preserve it across subsequent checks. For a mid-project adoption, record only a known origin. |
+| Version at last reconcile | The upstream version or commit observed at the preceding recorded reconciliation. |
+| Currently found | The upstream version or commit observed during this reconciliation, with observation time and availability. |
+
+For example, the synthetic PER entry shows Starting 1.2, Last reconcile 1.3, Currently found 1.4. This indicates an upstream change to investigate. The source entry separately records the actual project workbook's own revision, R03. Finding an upstream release does not establish its adoption by the project. If tracking the template version currently adopted by the project is needed later, add it explicitly rather than inferring it from these observations.
+
+Preserve the starting observation. On a subsequent reconciliation, carry the previous successful Currently found observation into Last reconcile and record the new observation as Currently found. Preserve the prior manifest revision. When a check cannot read the upstream source, record availability and the failed attempt time without claiming a current version; retain the most recent successful upstream observation in Last reconcile. These are proposed reconciler behaviors. The draft schema validates their representation.
+
+The list covers relevant templates selected from each dependency. An omitted template is outside this manifest's recorded coverage. Discovery of domain template catalogs is future adapter work.
 
 Unknown versions can be omitted and described in a note. A declaration provides context for interpretation. A dependency mismatch becomes a review finding. Import declarations do not download packages or execute them.
 
@@ -22,7 +36,7 @@ Use the [XML schema](../schemas/project-state/project-state-v0.1.xsd) and [synth
 
 | Section | Meaning |
 |---|---|
-| Header | Project identity and core/domain/component dependencies |
+| Header | Project identity, core/domain/component dependencies and their relevant template comparisons |
 | Sources | Registered file locations, project revisions, optional hashes, availability and last observation |
 | Workflow | Milestone, playbook and process nodes, readable state, custom labels, supporting evidence and relationships |
 | Acceptances | Observed declarations of acceptance, intended use, scope, revision, authority and exceptions, linked to evidence |

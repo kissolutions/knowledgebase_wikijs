@@ -10,18 +10,46 @@
              description="Illustrative controls coordination and dashboard storyboard"/>
     <dependencies>
       <core name="knowledgebase_wikijs"
-            location="https://github.com/kissolutions/knowledgebase_wikijs"
-            declared-commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
-            observed-commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
-            observed-at="2026-12-02T00:00:00Z"/>
+            location="https://github.com/kissolutions/knowledgebase_wikijs">
+        <starting commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
+        <last-reconcile commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+                        observed-at="2026-12-01T19:00:00Z"/>
+        <currently-found commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+                         observed-at="2026-12-02T00:00:00Z" availability="available"/>
+        <templates>
+          <template id="template-log" name="Project Status Log"
+                    location="templates/project-status-log/PROJECT_STATUS_LOG_TEMPLATE.md"
+                    project-source-ref="log">
+            <starting commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
+            <last-reconcile commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
+            <currently-found commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+                             observed-at="2026-12-02T00:00:00Z" availability="available"/>
+          </template>
+        </templates>
+      </core>
       <dependency name="controls-engineering" kind="domain"
-                  location="https://github.com/kissolutions/controls-engineering"
-                  declared-commit="f9b9b1c" observed-commit="f9b9b1c"
-                  observed-at="2026-12-02T00:00:00Z"/>
-      <dependency name="PER" kind="template" declared-version="1.4" observed-version="1.4"
-                  note="Template version. The project workbook has its own revision."/>
-      <dependency name="EDP" kind="template" declared-version="1.2" observed-version="1.2"
-                  note="Template version. The project workbook has its own revision."/>
+                  location="https://github.com/kissolutions/controls-engineering">
+        <starting commit="f9b9b1c"/>
+        <last-reconcile commit="f9b9b1c" observed-at="2026-12-01T19:00:00Z"/>
+        <currently-found commit="f9b9b1c" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+        <templates>
+          <template id="template-per" name="Project Engineering Register"
+                    project-source-ref="per" note="Synthetic version comparison for this storyboard.">
+            <starting version="1.2"/>
+            <last-reconcile version="1.3" observed-at="2026-12-01T19:00:00Z"/>
+            <currently-found version="1.4"
+                             location="templates/project-engineering-register/PROJECT_PER_v1.4.xlsx"
+                             observed-at="2026-12-02T00:00:00Z" availability="available"/>
+          </template>
+          <template id="template-edp" name="Equipment Device Points"
+                    project-source-ref="edp"
+                    location="templates/equipment-device-points/Equipment_Device_Points_Template_v1.2.xlsx">
+            <starting version="1.2"/>
+            <last-reconcile version="1.2" observed-at="2026-12-01T19:00:00Z"/>
+            <currently-found version="1.2" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+          </template>
+        </templates>
+      </dependency>
     </dependencies>
   </header>
   <sources>
