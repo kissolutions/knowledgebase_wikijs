@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-state xmlns="urn:kis:project-state:0.1"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="urn:kis:project-state:0.1 ../../schemas/project-state/project-state-v0.1.xsd"
+               schema-version="0.1" revision="DRAFT-01"
+               generated-at="2026-12-02T00:00:00Z">
+  <!-- Entirely synthetic storyboard. Referenced project files and approvals are illustrative. -->
+  <header>
+    <project id="DEMO-CTL" name="Synthetic controls project"
+             description="Illustrative controls coordination and dashboard storyboard"/>
+    <dependencies>
+      <core name="knowledgebase_wikijs"
+            location="https://github.com/kissolutions/knowledgebase_wikijs"
+            declared-commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+            observed-commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+            observed-at="2026-12-02T00:00:00Z"/>
+      <dependency name="controls-engineering" kind="domain"
+                  location="https://github.com/kissolutions/controls-engineering"
+                  declared-commit="f9b9b1c" observed-commit="f9b9b1c"
+                  observed-at="2026-12-02T00:00:00Z"/>
+      <dependency name="PER" kind="template" declared-version="1.4" observed-version="1.4"
+                  note="Template version. The project workbook has its own revision."/>
+      <dependency name="EDP" kind="template" declared-version="1.2" observed-version="1.2"
+                  note="Template version. The project workbook has its own revision."/>
+    </dependencies>
+  </header>
+  <sources>
+    <file id="per" name="Project Engineering Register" location="registers/project-per.xlsx"
+          revision="R03" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="edp" name="Equipment Device Points" location="registers/project-edp.xlsx"
+          revision="R04" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="log" name="Project Status Log" location="project-status-log.md"
+          observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="schedule" name="Revised equipment schedule" location="sources/equipment-schedule.pdf"
+          revision="B" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="checks" name="Validation results" location="validation/results.txt"
+          revision="RUN-02" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="field" name="Field verification notes" location="field/verification.pdf"
+          availability="unavailable"/>
+  </sources>
+  <workflow>
+    <node id="m1" name="Source and Scope" kind="milestone">
+      <summary>Scope accepted for preliminary engineering with a field verification exception.</summary>
+      <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z"
+             source-ref="per" record="REC-001">Accepted with exceptions</state>
+      <evidence source-ref="per" record="SCP-001" revision="R03"/>
+      <acceptance-ref ref="acc-m1"/>
+    </node>
+    <node id="m2" name="Engineering Inventory" kind="milestone">
+      <summary>Inventory is usable for coordination. Revised schedule needs a targeted review.</summary>
+      <state basis="declared" by="Demo PE" source-ref="per" record="WP-002">Draft</state>
+      <label>Tool Work</label>
+      <evidence source-ref="per" record="WP-002" revision="R03"/>
+      <evidence source-ref="edp" revision="R04"/>
+    </node>
+    <node id="m4" name="Architecture and Detailed Design" kind="milestone">
+      <summary>Preliminary architecture is underway while inventory questions remain open.</summary>
+      <state basis="declared" by="Demo PE" source-ref="per" record="WP-004">Proposal</state>
+      <label>Hail Mary</label>
+      <evidence source-ref="per" record="WP-004" revision="R03"/>
+    </node>
+    <node id="intake" name="Source and Scope Intake" kind="playbook"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c/docs/design-playbooks/processes/m1-source-scope-intake.md">
+      <state basis="inferred" source-ref="per" record="REC-001">Reviewed</state>
+    </node>
+    <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c/docs/design-playbooks/processes/m2-engineering-inventory.md">
+      <state basis="inferred" source-ref="edp">In progress</state>
+    </node>
+    <link from="intake" to="m1" relationship="supports"/>
+    <link from="inventory" to="m2" relationship="supports"/>
+    <link from="m2" to="m4" relationship="informs"/>
+  </workflow>
+  <acceptances>
+    <acceptance id="acc-m1" status="accepted-with-exceptions" scope="SCP-001"
+                purpose="Preliminary engineering" revision="PER R03"
+                by="Demo PE" at="2026-12-01T20:00:00Z"
+                exceptions="Field verification remains under ISS-002.">
+      <evidence source-ref="per" record="REC-001" revision="R03"/>
+    </acceptance>
+  </acceptances>
+  <validations>
+    <validation id="v-scope" name="Scope responsibilities reviewed" result="passed"
+                ran-at="2026-12-01T19:00:00Z" scope="SCP-001">
+      <evidence source-ref="per" record="SCP-001" revision="R03"/>
+      <evidence source-ref="checks" record="scope-review" revision="RUN-02"/>
+    </validation>
+    <validation id="v-inventory" name="Equipment inventory reconciled against source schedule"
+                result="passed" ran-at="2026-12-01T21:00:00Z" scope="WP-002"
+                review-needed="true" review-reason="Schedule B arrived after the review using schedule A.">
+      <summary>Review the changed equipment entries with the AI agent and decide which checks to rerun.</summary>
+      <evidence source-ref="schedule" revision="A" note="Revision consumed by the previous check."/>
+      <evidence source-ref="checks" record="inventory-review" revision="RUN-02"/>
+    </validation>
+    <validation id="v-links" name="Devices and points linked to equipment" result="findings">
+      <summary>One point has an unresolved parent equipment reference.</summary>
+      <evidence source-ref="per" record="ISS-001"/>
+    </validation>
+    <validation id="v-architecture" name="Controller capacity reviewed" result="not-run"/>
+    <link from="v-scope" to="m1" relationship="checks"/>
+    <link from="v-inventory" to="m2" relationship="checks"/>
+    <link from="v-links" to="m2" relationship="checks"/>
+    <link from="v-architecture" to="m4" relationship="checks"/>
+  </validations>
+  <attention>
+    <item id="issue-parent" name="Point parent equipment unresolved" kind="issue"
+          status="Open" open="true" owner="Demo designer">
+      <evidence source-ref="per" record="ISS-001"/>
+    </item>
+    <item id="issue-field" name="Verify interface termination in field" kind="issue"
+          status="Open" open="true" owner="Demo field engineer">
+      <evidence source-ref="per" record="ISS-002"/>
+    </item>
+    <item id="rfi-interface" name="Confirm external interface responsibility" kind="rfi"
+          status="Submitted" open="true" owner="Demo coordinator">
+      <evidence source-ref="per" record="RFI-001"/>
+    </item>
+    <link item-ref="issue-field" node-ref="m1" disposition="incomplete" purpose="Preliminary engineering"/>
+    <link item-ref="issue-parent" node-ref="m2" disposition="incomplete"/>
+    <link item-ref="rfi-interface" node-ref="m2" disposition="blocking" purpose="Issue inventory to programming"/>
+    <link item-ref="rfi-interface" node-ref="m4" disposition="incomplete" purpose="Preliminary architecture"/>
+  </attention>
+  <history>
+    <event at="2026-12-01T20:00:00Z" source-ref="log" record="2026-12-01">
+      Source and scope accepted for preliminary engineering with field verification outstanding.
+    </event>
+    <event at="2026-12-02T00:00:00Z" source-ref="log" record="2026-12-02">
+      Equipment schedule B received. Targeted inventory review flagged while architecture continues.
+    </event>
+  </history>
+  <reconciliation checked-at="2026-12-02T00:00:00Z" status="partial">
+    <summary>Synthetic observations illustrate the proposed dashboard behavior.</summary>
+    <finding>Field notes are unavailable. No field verification conclusion can be refreshed.</finding>
+    <finding>Inventory check used schedule A. Current schedule is B.</finding>
+  </reconciliation>
+</project-state>

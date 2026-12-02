@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:ps="urn:kis:project-state:0.1"
+           targetNamespace="urn:kis:project-state:0.1" elementFormDefault="qualified">
+
+  <xs:simpleType name="Result">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="passed"/>
+      <xs:enumeration value="findings"/>
+      <xs:enumeration value="not-run"/>
+      <xs:enumeration value="run-error"/>
+      <xs:enumeration value="unknown"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Dependency">
+    <xs:attribute name="location" type="xs:anyURI"/>
+    <xs:attribute name="declared-version" type="xs:string"/>
+    <xs:attribute name="declared-commit" type="xs:string"/>
+    <xs:attribute name="observed-version" type="xs:string"/>
+    <xs:attribute name="observed-commit" type="xs:string"/>
+    <xs:attribute name="observed-at" type="xs:dateTime"/>
+    <xs:attribute name="note" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="Source">
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="location" type="xs:anyURI"/>
+    <xs:attribute name="revision" type="xs:string"/>
+    <xs:attribute name="sha256" type="ps:Sha256"/>
+    <xs:attribute name="observed-at" type="xs:dateTime"/>
+    <xs:attribute name="availability" default="unknown">
+      <xs:simpleType><xs:restriction base="xs:string">
+        <xs:enumeration value="available"/>
+        <xs:enumeration value="unavailable"/>
+        <xs:enumeration value="unknown"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:simpleType name="Sha256">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[0-9a-f]{64}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Evidence">
+    <xs:attribute name="source-ref" type="xs:IDREF" use="required"/>
+    <xs:attribute name="record" type="xs:string"/>
+    <xs:attribute name="revision" type="xs:string"/>
+    <xs:attribute name="note" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="State">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="basis" use="required">
+          <xs:simpleType><xs:restriction base="xs:string">
+            <xs:enumeration value="declared"/>
+            <xs:enumeration value="inferred"/>
+            <xs:enumeration value="unknown"/>
+          </xs:restriction></xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="by" type="xs:string"/>
+        <xs:attribute name="as-of" type="xs:dateTime"/>
+        <xs:attribute name="source-ref" type="xs:IDREF"/>
+        <xs:attribute name="record" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="Node">
+    <xs:sequence>
+      <xs:element name="summary" type="xs:string" minOccurs="0"/>
+      <xs:element name="state" type="ps:State" minOccurs="0"/>
+      <xs:element name="label" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="evidence" type="ps:Evidence" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="acceptance-ref" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType><xs:attribute name="ref" type="xs:IDREF" use="required"/></xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="kind" use="required">
+      <xs:simpleType><xs:restriction base="xs:string">
+        <xs:enumeration value="milestone"/>
+        <xs:enumeration value="playbook"/>
+        <xs:enumeration value="process"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="definition" type="xs:anyURI"/>
+    <xs:attribute name="version" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="Link">
+    <xs:attribute name="from" type="xs:IDREF" use="required"/>
+    <xs:attribute name="to" type="xs:IDREF" use="required"/>
+    <xs:attribute name="relationship" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Validation">
+    <xs:sequence>
+      <xs:element name="summary" type="xs:string" minOccurs="0"/>
+      <xs:element name="evidence" type="ps:Evidence" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="rule-ref" type="xs:anyURI"/>
+    <xs:attribute name="result" type="ps:Result" use="required"/>
+    <xs:attribute name="scope" type="xs:string"/>
+    <xs:attribute name="ran-at" type="xs:dateTime"/>
+    <xs:attribute name="review-needed" type="xs:boolean" default="false"/>
+    <xs:attribute name="review-reason" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="Attention">
+    <xs:sequence>
+      <xs:element name="evidence" type="ps:Evidence"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+    <xs:attribute name="kind" type="xs:string" use="required"/>
+    <xs:attribute name="status" type="xs:string" use="required"/>
+    <xs:attribute name="open" type="xs:boolean" use="required"/>
+    <xs:attribute name="owner" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="AttentionLink">
+    <xs:attribute name="item-ref" type="xs:IDREF" use="required"/>
+    <xs:attribute name="node-ref" type="xs:IDREF" use="required"/>
+    <xs:attribute name="disposition" use="required">
+      <xs:simpleType><xs:restriction base="xs:string">
+        <xs:enumeration value="blocking"/>
+        <xs:enumeration value="incomplete"/>
+        <xs:enumeration value="informational"/>
+        <xs:enumeration value="unknown"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="purpose" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="Acceptance">
+    <xs:sequence><xs:element name="evidence" type="ps:Evidence"/></xs:sequence>
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="status" type="xs:string" use="required"/>
+    <xs:attribute name="scope" type="xs:string" use="required"/>
+    <xs:attribute name="purpose" type="xs:string"/>
+    <xs:attribute name="revision" type="xs:string"/>
+    <xs:attribute name="by" type="xs:string"/>
+    <xs:attribute name="at" type="xs:dateTime"/>
+    <xs:attribute name="exceptions" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:element name="project-state">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="header">
+          <xs:complexType><xs:sequence>
+            <xs:element name="project">
+              <xs:complexType>
+                <xs:attribute name="id" type="xs:string" use="required"/>
+                <xs:attribute name="name" type="xs:string" use="required"/>
+                <xs:attribute name="description" type="xs:string"/>
+                <xs:attribute name="owner" type="xs:string"/>
+                <xs:attribute name="location" type="xs:anyURI"/>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dependencies">
+              <xs:complexType><xs:sequence>
+                <xs:element name="core">
+                  <xs:complexType>
+                    <xs:complexContent><xs:extension base="ps:Dependency">
+                      <xs:attribute name="name" type="xs:string" fixed="knowledgebase_wikijs" use="required"/>
+                    </xs:extension></xs:complexContent>
+                  </xs:complexType>
+                </xs:element>
+                <xs:element name="dependency" minOccurs="0" maxOccurs="unbounded">
+                  <xs:complexType>
+                    <xs:complexContent><xs:extension base="ps:Dependency">
+                      <xs:attribute name="name" type="xs:string" use="required"/>
+                      <xs:attribute name="kind" type="xs:string" use="required"/>
+                    </xs:extension></xs:complexContent>
+                  </xs:complexType>
+                </xs:element>
+              </xs:sequence></xs:complexType>
+            </xs:element>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="sources" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="file" type="ps:Source" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="workflow" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="node" type="ps:Node" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="link" type="ps:Link" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="acceptances" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="acceptance" type="ps:Acceptance" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="validations" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="validation" type="ps:Validation" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="link" type="ps:Link" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="attention" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="item" type="ps:Attention" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="link" type="ps:AttentionLink" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="history" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="event" minOccurs="0" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:simpleContent><xs:extension base="xs:string">
+                  <xs:attribute name="at" type="xs:dateTime"/>
+                  <xs:attribute name="source-ref" type="xs:IDREF"/>
+                  <xs:attribute name="record" type="xs:string"/>
+                </xs:extension></xs:simpleContent>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence></xs:complexType>
+        </xs:element>
+        <xs:element name="reconciliation" minOccurs="0">
+          <xs:complexType><xs:sequence>
+            <xs:element name="summary" type="xs:string" minOccurs="0"/>
+            <xs:element name="finding" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+            <xs:attribute name="checked-at" type="xs:dateTime"/>
+            <xs:attribute name="status" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="schema-version" type="xs:string" fixed="0.1" use="required"/>
+      <xs:attribute name="revision" type="xs:string" use="required"/>
+      <xs:attribute name="generated-at" type="xs:dateTime" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

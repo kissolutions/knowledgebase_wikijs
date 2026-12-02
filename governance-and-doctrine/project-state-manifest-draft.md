@@ -1,0 +1,105 @@
+# Project State Manifest — draft v0.1
+
+The Project State Manifest gives tools a readable snapshot of a developing engineering project. It brings workflow, declared acceptances, validation results, open-item references, file revisions and recent history together for dashboard use and AI inquiry.
+
+**Status — proposal for storyboarding.** The XML contract and synthetic example are available. Live source adapters, scheduled reconciliation and a dashboard remain to be implemented.
+
+## Header and dependencies
+
+Start with a project header, similar to source-file declarations and imports. Declare project identity and the framework components used to interpret its records.
+
+- Every manifest declares `knowledgebase_wikijs` as its core dependency.
+- Declare each participating domain, including multiple domains when applicable.
+- Declare applicable templates or other components when their versions matter.
+- Record declared versions or commits and the versions or commits actually observed. Preserve that distinction during reconciliation.
+- Keep project manifest revisions, template versions, framework commits and project file revisions in their respective fields.
+
+Unknown versions can be omitted and described in a note. A declaration provides context for interpretation. A dependency mismatch becomes a review finding. Import declarations do not download packages or execute them.
+
+## First draft contract
+
+Use the [XML schema](../schemas/project-state/project-state-v0.1.xsd) and [synthetic controls example](../examples/project-state/controls-storyboard.xml). Namespace `urn:kis:project-state:0.1` identifies the draft format.
+
+| Section | Meaning |
+|---|---|
+| Header | Project identity and core/domain/component dependencies |
+| Sources | Registered file locations, project revisions, optional hashes, availability and last observation |
+| Workflow | Milestone, playbook and process nodes, readable state, custom labels, supporting evidence and relationships |
+| Acceptances | Observed declarations of acceptance, intended use, scope, revision, authority and exceptions, linked to evidence |
+| Validations | Readable check name, basic result, optional output references, review flag and explanation |
+| Attention | References to originating issues, RFIs, punch items or other concerns, with explicit open status and workflow associations |
+| History | A short sourced extract from the Project Status Log |
+| Reconciliation | Observation time, coverage and findings about discrepancies or unavailable data |
+
+Only the header and document identity are mandatory for a minimal manifest. Add sections as information becomes available. Missing information means unknown or unobserved. A missing section cannot justify a zero count or a completed status.
+
+Local IDs connect entries within this document. `evidence/@record` identifies the actual originating record, such as a PER issue, scope or WP. `evidence/@revision` identifies the revision applicable to that observation or run. It can differ from the source's latest observed revision.
+
+The schema checks XML structure and basic field types. A consumer also checks that local references resolve to the intended types and reports ambiguous or duplicate source mappings. A well-formed document conveys no engineering acceptance by itself.
+
+## Workflow behavior
+
+Project work can advance, branch, repeat and resume in any useful order. The manifest records the evidence and declared judgments available at its observation time. Relationships such as `supports` and `informs` describe the workflow context. They impose no execution order.
+
+State text and labels are open vocabulary. Examples include Accepted with exceptions, Draft, Proposal, Tool Work and Hail Mary. A state identifies whether it is declared, inferred or unknown and can cite its author, time and originating record. Acceptance entries retain the exact scope and intended use authorized in the source evidence.
+
+An XML label alone cannot establish an acceptance. Preserve the supporting evidence. Unknown attribution or revisions remain unknown.
+
+## Validation badges
+
+Use the existing script or rule's readable name and basic outcome. Optional references point to the rule and its output. A script completion error is `run-error`; it does not establish that the engineering design failed a check.
+
+| Stored result | Normal badge |
+|---|---|
+| passed | Passed |
+| findings | Findings |
+| not-run | Not run |
+| run-error | Run error |
+| unknown | Unknown |
+
+When `review-needed="true"`, display Needs review and expose the last result alongside its reason. For example, a check previously passed using schedule A and now needs review because schedule B arrived. Preserve the previous result and date.
+
+Version changes can prompt review of linked checks. A changed revision alone does not establish that every previous result is invalid. Record a reason and affected scope when evidence supports that relationship. PE disposition or a new run can clear a review flag with supporting evidence. A changed file that cannot be mapped confidently produces a reconciliation finding for inquiry.
+
+This first draft requires no dependency graph for every validation input. Populate known evidence links and expand them only where they support useful impact review. A check without a recorded dependency does not prove freedom from impact.
+
+## Attention badges and the thinking space
+
+Keep authoritative issues, RFIs and punch items in their existing registers. The manifest carries enough observed information to display and navigate them. Free-text follow-up is grounded in those records and their source revisions.
+
+For each workflow node, count distinct open attention items with a matching association. Count blocking items once, and count other incomplete items separately. If duplicate associations classify one item as both blocking and incomplete for the same purpose, blocking takes precedence and the consumer reports the discrepancy. A concern can be blocking for one purpose and incomplete for another. Show that qualification when present.
+
+A badge can read `1 blocking · 1 incomplete`. Unknown dispositions stay visible as unclassified items. Project totals deduplicate originating records across nodes. Node totals use direct associations in this draft; hierarchy rollups require an explicit selection of scope. Unavailable or incompletely observed registers need a coverage indicator, even if the last observed count is zero.
+
+Clicking a validation or attention badge gives the AI agent the human-readable name, scope, source references, observation time and available output needed to investigate. Sensitive project records stay in approved project storage.
+
+## Storyboard for the synthetic example
+
+The XML is illustrative throughout. Referenced project files, people, results and approvals are fictional and are not supplied as real evidence.
+
+| Workflow card | State and labels | Attention badge | Validation |
+|---|---|---|---|
+| Source and Scope | Accepted with exceptions | 0 blocking · 1 incomplete | Scope responsibilities reviewed — Passed |
+| Engineering Inventory | Draft · Tool Work | 1 blocking · 1 incomplete | Inventory reconciliation — Needs review, previously Passed; equipment links — Findings |
+| Architecture and Detailed Design | Proposal · Hail Mary | 0 blocking · 1 incomplete | Controller capacity reviewed — Not run |
+
+The inventory review opens an inquiry explaining that schedule B arrived after a check against schedule A. The acceptance opens its PER decision and field exception. The architecture card shows ongoing work while the inventory question remains open. The history panel displays two sourced events. Reconciliation shows the unavailable field notes.
+
+PER scope/WP dashboards can be opened through evidence references in this draft. A full structured export of their progress columns and relationships is a subsequent extension once the card behavior is reviewed.
+
+## Reconciliation and archiving
+
+A proposed reconciler reads registered sources and records what it successfully observed. It preserves explicit decisions, identifies differences, refreshes supported observations and records uncertainties. Conflicting declarations remain available for review. An unavailable source keeps its last observation time and availability status visible.
+
+The complete Project Status Log continues under [P17](project-status-log-standard.md). The manifest's short history provides dashboard context. Include both the complete log and the frozen state manifest when issuing a project archive under the applicable archive contract, alongside the evidence or documented external retention needed to interpret that state.
+
+The archive's file inventory and checksums establish package integrity. The Project State Manifest describes the observed engineering and management context at the cutoff. Include the XML as an inventoried archive file. Record discrepancy dispositions before claiming the archive has a reconciled state.
+
+## Open pilot questions
+
+- Which status and label combinations are most useful on the first controls cards?
+- Which real validation outputs can be consumed directly with minimal mapping?
+- Which source changes can reliably flag a targeted check for review?
+- How should purpose-qualified blockers and incomplete source coverage appear visually?
+
+No scheduled reconciliation runs or production project migrations are introduced by this draft.
