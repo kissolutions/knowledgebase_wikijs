@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-state xmlns="urn:kis:project-state:0.1"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="urn:kis:project-state:0.1 ../../schemas/project-state/project-state-v0.1.xsd"
+               schema-version="0.1" revision="INITIAL" generated-at="2026-12-03T00:00:00Z">
+  <header>
+    <project id="PROJECT-ID" name="Project name"/>
+    <dependencies>
+      <core name="knowledgebase_wikijs"
+            location="https://github.com/kissolutions/knowledgebase_wikijs"/>
+    </dependencies>
+  </header>
+</project-state>

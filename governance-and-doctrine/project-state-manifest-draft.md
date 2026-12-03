@@ -2,7 +2,7 @@
 
 The Project State Manifest gives tools a readable snapshot of a developing engineering project. It brings workflow, declared acceptances, validation results, open-item references, file revisions and recent history together for dashboard use and AI inquiry.
 
-**Status — proposal for storyboarding.** The XML contract and synthetic example are available. Live source adapters, scheduled reconciliation and a dashboard remain to be implemented.
+**Status — v0.1 pilot.** The XML contract, reusable [Project Dashboard template](../templates/project-dashboard/README.md), renderer and synthetic storyboard are available. Live source adapters and scheduled reconciliation remain future work.
 
 See the [SEBoK design rationale](project-state-manifest-sebok-rationale.md) for the supporting concepts, local design choices and review limitations.
 
@@ -79,7 +79,7 @@ Use the following states for new workflow entries. Project labels such as Tool W
 
 These states describe the available evidence. Projects may revisit a state or skip intermediate states as work progresses. A validation result and an acceptance each retain their independent evidence.
 
-The dashboard gauge runs clockwise from the lower left through a 340° arc, leaving a 20° opening at the bottom. Milestones have the same 12° width on a typical gauge. If milestone density requires it, the gauge reduces their width uniformly to leave at least half the arc for playbooks. Each playbook receives an equal share of the remaining arc, divided around its milestones. The gauge uses a playbook’s explicit support link when available and otherwise groups a milestone with the preceding playbook. The first Not Run, First Run or In Progress entry mutes the color of later entries. Active playbooks retain their green center band with muted edges when a prerequisite is pending. The chart legend and detail views continue to show their recorded states and scoped decisions. A pending acceptance review appears as Needs Review. The donut uses a blank segment for Not Run, a bright green band through the middle of the ring for First Run or In Progress, an amber center band with muted edges for Needs Review, bright green throughout for Validated, and a darker full green for Accepted. Legacy Running entries display as In Progress.
+The dashboard gauge runs clockwise from the lower left through a 340° arc, leaving a 20° opening at the bottom. Milestones have the same 12° width on a typical gauge. If milestone density requires it, the gauge reduces their width uniformly to leave at least half the arc for playbooks. Each playbook receives an equal share of the remaining arc, divided around its milestones. The gauge uses a playbook’s explicit support link when available and otherwise groups a milestone with the preceding playbook. The first Not Run, First Run, In Progress or Needs Review entry mutes the color of later entries. Active playbooks retain their green center band with muted edges when a prerequisite is pending. The chart legend and detail views continue to show their recorded states and scoped decisions. A pending acceptance review appears as Needs Review. The donut uses a blank segment for Not Run, a bright green band through the middle of the ring for First Run or In Progress, an amber center band with muted edges for Needs Review, bright green throughout for Validated, and a darker full green for Accepted. Legacy Running entries display as In Progress.
 
 The dashboard can display an ordered playbook outline tied to the exact pinned definition. Step descriptions and expected outputs summarize that definition. Show project evidence at the level where it was recorded. The storyboard’s outlines use the synthetic example’s pinned controls definitions.
 
@@ -141,7 +141,7 @@ Clicking a validation or attention badge gives the AI agent the human-readable n
 
 The XML is illustrative throughout. Referenced project files, people, results and approvals are fictional and are not supplied as real evidence.
 
-The storyboard shows Source and Scope Intake as Accepted and Engineering Inventory and Reconciliation as In Progress. All milestones are Not Run. The configured checks have no results yet, and the open-item list is empty. The charter, source inventory, playbook outlines and framework versions describe the starting project setup.
+The storyboard shows Source and Scope Intake and its milestone as Needs Review after simulated new information, retaining their previous Accepted decisions. Engineering Inventory and Reconciliation and its two milestones are Accepted. Design Coordination (Demo) is Validated, with two Not Run milestones. Later gauge segments are ghosted behind the pending scope review. The configured checks have no results yet, and the open-item list is empty. The charter, source inventory, playbook outlines and framework versions are synthetic.
 
 PER scope/WP dashboards can be opened through evidence references in this draft. A full structured export of their progress columns and relationships is a subsequent extension once the card behavior is reviewed.
 

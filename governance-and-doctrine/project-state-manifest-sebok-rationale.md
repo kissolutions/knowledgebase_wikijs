@@ -36,4 +36,4 @@ A Passed badge reports the stated check result within its recorded scope. Needs 
 
 XML, the Project State Manifest name, the mandatory knowledgebase_wikijs dependency, the comparison fields and the badge vocabulary are KIS design choices. SEBoK provides the management concepts used to assess them.
 
-The schema and synthetic storyboard demonstrate representation and internal consistency. Pilot evidence still needs to show that a PE can interpret the badges correctly, identify affected work, trace decisions and reopen an archived project without the original conversation. Reconciliation scheduling, source adapters and dashboard rendering remain implementation work.
+The schema and synthetic storyboard demonstrate representation and internal consistency. Pilot evidence still needs to show that a PE can interpret the badges correctly, identify affected work, trace decisions and reopen an archived project without the original conversation. The reusable dashboard renderer is implemented. Reconciliation scheduling and source adapters remain future work.

@@ -1,0 +1,41 @@
+# Project Dashboard template
+
+Version **0.1**, 2026-12-03. The Project Dashboard renders projects using the core [Project State Manifest schema](../../schemas/project-state/project-state-v0.1.xsd). It supports each project's declared domains and workflow.
+
+Open [PROJECT_DASHBOARD_TEMPLATE.html](PROJECT_DASHBOARD_TEMPLATE.html) as the initial dashboard. Instantiate [PROJECT_STATE_MANIFEST_TEMPLATE.xml](PROJECT_STATE_MANIFEST_TEMPLATE.xml) in approved project storage as `project-state.xml`, replace its project identity and generated-at timestamp, and add the project's actual dependencies, template version observations, workflow and evidence. The starter leaves unobserved information empty. Populate workflow nodes in display order, with explicit `supports` links from playbooks to their milestones.
+
+## Generate a project dashboard
+
+Run from the knowledgebase_wikijs repository root with Python 3.
+
+```sh
+python scripts/render_project_dashboard.py /path/to/project-state.xml /path/to/project-dashboard.html
+```
+
+The renderer uses Python's standard library for XML and HTML generation. Open the generated HTML in a browser. It contains its styles and interactions and works as a standalone local file. Regenerate it after changing the manifest. The output is a snapshot of those inputs.
+
+Optional inputs provide the full charter and step descriptions.
+
+```sh
+python scripts/render_project_dashboard.py /path/to/project-state.xml /path/to/project-dashboard.html --oil /path/to/charter.csv --playbooks /path/to/playbook-steps.json
+```
+
+The charter accepts a label/value CSV or an OIL workbook with a Charter tab. Workbook input requires `openpyxl`. The step JSON maps each playbook's exact `definition` URI to an ordered array of objects with `title`, `description` and `output`. Missing step summaries display as unavailable. Follow the [synthetic inputs](../../examples/project-state/) for their file shapes.
+
+The template's schema location is relative to its location in this repository. When moving the XML, update `xsi:schemaLocation` to the schema's actual location if using a validating editor. The renderer requires the v0.1 namespace and schema-version. Validate inputs against the XSD before issuing a dashboard.
+
+## Display behavior
+
+The Info Bar shows project identity. The Playbook Bar groups milestone status dots under each playbook. Its WORKFLOW button returns to the Framework overview and clockwise progress donut. The sidebar opens the charter, framework and workflow details.
+
+Not Run uses the default track color. First Run and In Progress use a bright green center band. Needs Review uses a review-colored band. Validated fills the segment bright green and Accepted fills it darker green. Not Run, First Run, In Progress and Needs Review ghost later gauge segments. Active playbooks retain a bright center band. These visual cues use display order to indicate prerequisite uncertainty.
+
+A review flag on an acceptance reference displays Needs Review with the previous decision and reason in its detail view. Record scoped review flags and their dispositions in the manifest. Apply the [manifest rules](../../governance-and-doctrine/project-state-manifest-draft.md) when reconciling evidence and decisions.
+
+The current dashboard displays project identity, charter, template version comparisons, aggregate open-item counts, workflow states and supplied playbook steps. Other schema sections remain available in the manifest for further investigation. Live source reconciliation and scheduling require future adapters.
+
+## Storyboard
+
+The [controls storyboard](../../examples/project-state/project-dashboard.html) demonstrates review flags, ghosted downstream progress, accepted milestones and a validated sample playbook. Its project records and Design Coordination playbook are synthetic. Start real projects from the blank template and their adopted domain playbooks.
+
+Keep client data and generated project dashboards in approved project storage.
