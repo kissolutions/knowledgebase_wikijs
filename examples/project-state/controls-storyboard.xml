@@ -69,6 +69,11 @@
           availability="unavailable"/>
   </sources>
   <workflow>
+    <node id="intake" name="Source and Scope Intake" kind="playbook" version="0.1"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md">
+      <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z">Reviewed</state>
+      <evidence source-ref="per" record="REC-001" revision="R03"/>
+    </node>
     <node id="scope-review" name="Source and Scope" kind="milestone">
       <summary>Scope accepted for preliminary engineering with a field verification exception.</summary>
       <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z"
@@ -76,6 +81,10 @@
       <evidence source-ref="per" record="SCP-001" revision="R03"/>
       <acceptance-ref ref="acc-m1" review-needed="true"
                       review-reason="The adopted intake revision adds a source-readiness criterion outside the recorded review."/>
+    </node>
+    <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
+      <state basis="inferred" source-ref="edp">In progress</state>
     </node>
     <node id="inventory-review" name="Engineering Inventory" kind="milestone">
       <summary>Inventory is usable for coordination. Revised schedule needs a targeted review.</summary>
@@ -89,15 +98,6 @@
       <state basis="declared" by="Demo PE" source-ref="per" record="WP-004">Proposal</state>
       <label>Hail Mary</label>
       <evidence source-ref="per" record="WP-004" revision="R03"/>
-    </node>
-    <node id="intake" name="Source and Scope Intake" kind="playbook" version="0.1"
-          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md">
-      <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z">Reviewed</state>
-      <evidence source-ref="per" record="REC-001" revision="R03"/>
-    </node>
-    <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
-          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
-      <state basis="inferred" source-ref="edp">In progress</state>
     </node>
     <link from="intake" to="scope-review" relationship="supports"/>
     <link from="inventory" to="inventory-review" relationship="supports"/>
