@@ -57,7 +57,10 @@ table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:t
 .progress-band{mask:radial-gradient(closest-side,transparent 76%,black 77% 89%,transparent 90%)}
 .progress-key{flex:1 1 15rem;list-style:none;margin:0;padding:0;min-width:0}
 .progress-segment{display:grid;grid-template-columns:12px minmax(0,1fr);gap:2px 8px;align-items:center;width:100%;background:transparent;border:0;padding:6px;text-align:left}
-.progress-segment:hover,.progress-segment.active{background:#2a4370}
+.progress-segment:hover,.progress-segment.active,.progress-segment.segment-highlight{background:#2a4370}
+.progress-segment.segment-highlight{box-shadow:inset 3px 0 #79b9ff;border-radius:4px}
+.gauge-tooltip{position:fixed;z-index:10;pointer-events:none;max-width:min(240px,calc(100vw - 16px));
+background:#111d33;border:1px solid #7190ba;border-radius:6px;padding:7px 10px;font-size:13px;box-shadow:0 4px 12px #0005}
 .progress-segment strong{font-size:14px;overflow-wrap:anywhere}
 .progress-segment small{grid-column:2;color:#d3dfee;letter-spacing:0;text-transform:none}
 .progress-swatch{width:10px;height:10px;border-radius:50%;background:var(--progress-color);border:1px solid #6c82a3}
@@ -87,6 +90,48 @@ document.querySelectorAll('.play-detail').forEach(layout => {
       panels.forEach((panel, i) => panel.hidden = i !== index);
     };
   });
+});
+function gaugeAngle(x, y, radius) {
+  const distance = Math.hypot(x, y) / radius;
+  if (distance < .67 || distance >= 1) return null;
+  const clockwise = Math.atan2(x, -y) * 180 / Math.PI;
+  return (clockwise - 190 + 720) % 360;
+}
+document.querySelectorAll('.progress-layout').forEach(layout => {
+  const gauge = layout.querySelector('.progress-donut');
+  const tooltip = layout.querySelector('.gauge-tooltip');
+  const legend = [...layout.querySelectorAll('.progress-segment')];
+  const segments = JSON.parse(gauge.dataset.segments);
+  let highlighted = null;
+
+  function showSegment(event) {
+    const rect = gauge.getBoundingClientRect();
+    const angle = gaugeAngle(event.clientX - rect.left - rect.width / 2,
+                             event.clientY - rect.top - rect.height / 2, rect.width / 2);
+    const segment = angle === null ? null : segments.find(({start, end}) => angle >= start && angle < end);
+    const next = segment ? legend[segment.legend] : null;
+    if (next !== highlighted) {
+      highlighted?.classList.remove('segment-highlight');
+      next?.classList.add('segment-highlight');
+      highlighted = next;
+    }
+    tooltip.hidden = !next;
+    if (!next) return;
+
+    tooltip.textContent = next.querySelector('strong').textContent + ' · ' + next.querySelector('small').textContent;
+    tooltip.style.left = Math.max(8, Math.min(event.clientX + 12, innerWidth - tooltip.offsetWidth - 8)) + 'px';
+    const below = event.clientY + 12;
+    tooltip.style.top = (below + tooltip.offsetHeight < innerHeight - 8
+      ? below : Math.max(8, event.clientY - tooltip.offsetHeight - 12)) + 'px';
+  }
+  function clearSegment() {
+    highlighted?.classList.remove('segment-highlight');
+    highlighted = null;
+    tooltip.hidden = true;
+  }
+  gauge.addEventListener('pointermove', showSegment);
+  gauge.addEventListener('pointerleave', clearSegment);
+  gauge.addEventListener('pointercancel', clearSegment);
 });
 function openPage(id) {
   for (const page of main.children) page.hidden = page.id !== id;
@@ -198,8 +243,10 @@ def progress_donut(root, nodes):
     sections = gauge_sections(root, nodes)
     segments = []
     state_colors = {}
+    legend_order = dict.fromkeys(key for key, _ in sections)
+    legend_indexes = {key: index for index, key in enumerate(legend_order)}
     ghost = False
-    for key in dict.fromkeys(key for key, _ in sections):
+    for key in legend_order:
         node = nodes[key]
         state = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
         normalized = state.lower().replace('-', ' ')
@@ -218,12 +265,14 @@ def progress_donut(root, nodes):
 
     rims = []
     bands = []
+    hit_regions = []
     start = 0
     # CSS conic gradients advance clockwise. Reverse the reading order and
     # rotate to 190° so the 20° opening is centered on the bottom.
     for key, width in reversed(sections):
         end = start + width
         gap = min(1.5, width / 8) if start else 0
+        hit_regions.append({'start': start + gap, 'end': min(end, 340), 'legend': legend_indexes[key]})
         for stops, color in zip((rims, bands), state_colors[key]):
             if gap:
                 stops.append(f'transparent {start:.6f}deg {start+gap:.6f}deg')
@@ -233,11 +282,12 @@ def progress_donut(root, nodes):
         stops.append('transparent 340deg 360deg')
 
     note = '<p class="progress-note">Muted segments follow a prerequisite that has yet to finish.</p>' if ghost else ''
+    regions = escape(json.dumps(hit_regions), quote=True)
     return (
-        f'<div class="progress-layout"><div class="progress-donut" aria-hidden="true">'
+        f'<div class="progress-layout"><div class="progress-donut" aria-hidden="true" data-segments="{regions}">'
         f'<span class="progress-rim" style="background:conic-gradient(from 190deg, {",".join(rims)})"></span>'
         f'<span class="progress-band" style="background:conic-gradient(from 190deg, {",".join(bands)})"></span>'
-        f'</div><ol class="progress-key" aria-label="Workflow progress, counterclockwise from the lower right">'
+        f'</div><div class="gauge-tooltip" aria-hidden="true" hidden></div><ol class="progress-key" aria-label="Workflow progress, counterclockwise from the lower right">'
         f'{"".join(segments)}</ol></div>{note}')
 
 
