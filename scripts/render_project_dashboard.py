@@ -27,6 +27,19 @@ h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{mar
 border-radius:10px;background:var(--panel);overflow:hidden}
 .playbook-card .step{min-height:0;border:0;border-radius:0;background:transparent}
 .playbook-card .step:hover{background:#2a4370}
+.playbook-card.not-run,.milestone-row.not-run{background:#353a42;color:#fff}
+.playbook-card.not-run{border-top-color:#7b8593}
+.playbook-card.not-run .badge{background:#272b32;color:#fff}
+.playbook-card.first-run .badge{background:#164e63;color:#e1f5ff}
+.playbook-card.in-progress .badge{background:#185432;color:#e3ffed}
+.playbook-card.first-run .badge,.playbook-card.in-progress .badge,
+.milestone-row.first-run .milestone-dot,.milestone-row.in-progress .milestone-dot{
+animation:status-pulse 2.4s ease-in-out 2}
+@keyframes status-pulse{50%{box-shadow:0 0 0 4px #83eec15a}}
+@media(prefers-reduced-motion:reduce){
+.playbook-card .badge,.milestone-row .milestone-dot{animation:none!important}}
+.bar-label{display:block;margin:0;padding:0 0 5px;font-size:12px;letter-spacing:.06em;color:#c5d9f6}
+.project-header .bar-label{padding:6px 4vw 0}
 .milestone-list{list-style:none;margin:0;padding:0 8px 8px}
 .milestone-row{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-radius:5px;
 background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:13px}
@@ -246,15 +259,19 @@ def workflow_cards(root, nodes):
                   'needs review': '#c76c46', 'first run': '#66b9d5', 'in progress': '#32f06b',
                   'rejected': '#ea7078', 'blocked': '#ea7078', 'proposed': '#af9ae7'}
 
+    bar_states = {'not run': ' not-run', 'first run': ' first-run', 'in progress': ' in-progress'}
+
     def milestone_list(keys):
         rows = []
         for key in keys:
             node = nodes[key]
             status = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
-            color = dot_colors.get(status.lower().replace('-', ' '), '#8a98ab')
+            normalized = status.lower().replace('-', ' ')
+            color = dot_colors.get(normalized, '#8a98ab')
+            style = bar_states.get(normalized, '')
             name = escape(node.get('name'))
             label = f'{name} · {escape(status)}'
-            rows.append(f'<li><button class="milestone-row" data-page="node-{escape(key)}" '
+            rows.append(f'<li><button class="milestone-row{style}" data-page="node-{escape(key)}" '
                         f'aria-label="{label}" title="{label}">'
                         f'<span class="milestone-dot" style="--dot:{color}" aria-hidden="true"></span>{name}</button></li>')
         return '<ul class="milestone-list">' + ''.join(rows) + '</ul>' if rows else ''
@@ -265,7 +282,8 @@ def workflow_cards(root, nodes):
         review = acceptance_under_review(node)
         status = 'Needs Review' if review else workflow_state(node)
         badge_class = 'badge review' if review else 'badge'
-        cards.append(f'<li><div class="playbook-card"><button class="step" data-page="node-{escape(key)}">'
+        style = bar_states.get(status.lower().replace('-', ' '), '')
+        cards.append(f'<li><div class="playbook-card{style}"><button class="step" data-page="node-{escape(key)}">'
                      f'<strong>{escape(node.get("name"))}</strong>'
                      f'<span class="{badge_class}">{escape(status)}</span></button>'
                      f'{milestone_list(children)}</div></li>')
@@ -449,8 +467,9 @@ def render(root, charter=None, playbooks=None):
 <nav aria-label="Table of contents"><button class="toc" data-page="charter"><b>1</b>Project info</button>
 <button class="toc active" data-page="framework"><b>2</b>Framework</button>
 <div class="subnav">{''.join(navigation)}</div></nav></dialog>
-<div class="project-header"><dl>{fields}</dl></div>
-<section class="pinned" id="workflow" aria-label="Playbook workflow">
+<section class="project-header" aria-labelledby="info-bar-label"><h2 class="bar-label" id="info-bar-label">Info Bar</h2><dl>{fields}</dl></section>
+<section class="pinned" id="workflow" aria-labelledby="playbook-bar-label">
+<h2 class="bar-label" id="playbook-bar-label">Playbook Bar</h2>
 {workflow_cards(root, nodes)}</section>
 <main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_table(charter)}</section>
 <section id="framework"><h1>Framework</h1>{framework(root,nodes)}</section>{''.join(notes)}</main>
