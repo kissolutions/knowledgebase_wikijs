@@ -1,0 +1,70 @@
+# Project State reconciliation v0.1
+
+Status — implementation pilot. Applies to projects adopting the Project State Manifest.
+
+The **Engineering Data Register (EDR)** is the Excel home for the project charter and the applicable extracted design data. Existing OIL workbooks are legacy EDR instances. Adoption can register an existing workbook at its current filename. The PER retains its Project Engineering Register name and role.
+
+## Charter authority
+
+Keep the full charter and engineering tables in the EDR. Register its path, revision and content fingerprint under Sources. Set the header project's optional `charter-source-ref` to that source ID. The dashboard reads the Charter tab from that workbook when generated. A label/value CSV export can supply the same view.
+
+The manifest keeps basic project identity and a reference to the EDR. Resolve a conflict between those identity fields and the EDR explicitly. The current adapter renders the supplied charter and observes file changes. Automatic identity-field mapping awaits an agreed EDR layout.
+
+The generated HTML is a derived snapshot containing displayed charter information. Regenerate it after an EDR update. Include the Excel workbook and the project's applicable evidence in a human handoff.
+
+## Official run closeout
+
+At the end of every official playbook run or rerun, save the changed work products, then update the affected workflow states in the manifest. Capture the playbook definition/version, scope, actor and time where known. Add named validation results with the input revisions or fingerprints, run outputs and findings. Update affected milestone decisions only according to the decision authority and scope actually recorded.
+
+Preserve historical acceptance entries. A changed basis adds a scoped review flag and reason. A later PE disposition or supported validation run can address that flag with evidence. Keep earlier review concerns visible until each has a disposition.
+
+Then reconcile file observations, regenerate the dashboard, and update the P17 log with revisions, findings and next actions. Record interruption or failure if the run or reconciliation stops partway. Project work can continue with its unresolved findings visible.
+
+## First source adapter
+
+Run from the knowledgebase_wikijs repository root.
+
+```sh
+python scripts/reconcile_project_state.py /project/project-state.xml --dashboard /project/project-dashboard.html --playbooks /project/playbook-steps.json
+```
+
+Paths in Sources are relative to the manifest directory. Use `--project-root /project` when the manifest is stored elsewhere. Both commands resolve the registered EDR using that root. The standalone renderer can use `--edr` to override the charter file for a particular export. Legacy `--oil` is supported.
+
+The reconciler observes each registered local file, records its SHA-256 and observation time, and marks unavailable files while retaining their last successful observations. It detects edits with an unchanged revision label. The first fingerprint establishes an observation baseline. Earlier content remains unknown.
+
+Supply an official revision only when it has been identified from an authoritative record.
+
+```sh
+python scripts/reconcile_project_state.py /project/project-state.xml --revision edr=R04 --dashboard /project/project-dashboard.html
+```
+
+This ties the revision to the observed fingerprint through `revision-sha256`. Existing declared revisions retain their labels until confirmed. Content changed without a confirmed revision remains a finding across later reconciliations. The adapter consumes supplied revision labels. It has no universal revision parser for arbitrary workbooks, PDFs or filenames.
+
+Evidence can record `revision` and optional `sha256` for the input used by a validation or acceptance. Changed sources flag directly linked validations and acceptance references for review. Exact differences against the recorded input also trigger review. A whole-file edit is a conservative review prompt for that linked evidence. A PE can determine that the edited worksheet or record is outside the affected scope and record that disposition.
+
+The reconciler preserves declared workflow states, decisions, results and existing review flags. Unavailable sources produce coverage findings. Unknown or indirect impact needs inquiry. No transitive engineering invalidation is inferred from display order. The donut's ghosting remains a presentation cue.
+
+A local lock prevents overlapping reconciler runs. The script checks the manifest and successfully observed sources again before saving. It replaces each output atomically. If HTML saving fails after the manifest is saved, regenerate HTML from that saved manifest. A stale lock following abrupt process termination requires confirmation that the previous process has finished before removing it.
+
+## Reconciliation result and coverage
+
+The manifest's Reconciliation section records the latest check time, status, summary and findings. The dashboard shows these observations. `observed` describes a local-file check without outstanding findings from that adapter. Engineering acceptance and complete project reconciliation require their applicable evidence.
+
+This first adapter covers local source availability, content fingerprints, supplied source revisions, EDR charter reading, direct evidence impact and dashboard regeneration. External service URLs require a local synchronized copy or an appropriate service adapter.
+
+The next adapters should cover the following.
+
+- EDR field mappings and worksheet or record changes, to narrow whole-file review prompts.
+- PER issues, RFIs and punch records, with distinct counts, originating IDs and source coverage.
+- Workbook template versions and separate Starting, In use, Last reconciled and Domain version observations.
+- Domain repository versions, adopted playbook definitions and changelog comparison.
+- Validation outputs and explicit input/output relationships.
+- Recent P17 history for dashboard inquiry.
+
+Trigger reconciliation after official runs and review dispositions, on project resumption, after source/register updates, and before handoff or archive issuance. Manual invocation is implemented. File watching and scheduled invocation can use the same command when the project's access and hosting arrangements are known.
+
+## Compatibility
+
+The v0.1 XSD gains optional `project/@charter-source-ref`, `Evidence/@sha256` and `Source/@revision-sha256`. Existing v0.1 manifests continue to validate with the updated schema. Consumers using an earlier copy of the XSD need the updated schema before validating these attributes.
+
+Only blank contracts, reusable code and synthetic tests belong in public framework storage.

@@ -181,7 +181,7 @@ document.querySelectorAll('[data-page]').forEach(button => button.onclick = () =
 
 def charter_table(path):
     if not path:
-        return '<p>OIL Charter has not been supplied.</p>'
+        return '<p>Engineering Data Register (EDR) Charter has not been supplied.</p>'
     if path.suffix.lower() == '.csv':
         with path.open(encoding='utf-8-sig', newline='') as stream:
             rows = list(csv.reader(stream))
@@ -208,6 +208,22 @@ def charter_table(path):
             content = '<br>'.join(escape(v) for v in values if v) or '—'
             body.append(f'<tr><th>{escape(label)}</th><td>{content}</td></tr>')
     return '<table class="charter">' + ''.join(body) + '</table>'
+
+
+def manifest_charter(root, project_root):
+    """Resolve the registered charter workbook or CSV in the project workspace."""
+    project = root.find(f'{NS}header/{NS}project')
+    reference = project.get('charter-source-ref')
+    if not reference:
+        return None
+    matches = [source for source in root.findall(f'{NS}sources/{NS}file')
+               if source.get('id') == reference]
+    if len(matches) != 1:
+        raise ValueError('Charter source reference must identify one registered file')
+    location = matches[0].get('location', '')
+    if not location or '://' in location:
+        raise ValueError('Charter source needs a local project file location')
+    return project_root / location
 
 
 def acceptance_under_review(node):
@@ -387,7 +403,15 @@ def framework(root, nodes):
         counts.update(x.get('kind').lower() for x in attention.findall(NS+'item') if x.get('open') in ('true','1'))
     tallies = ''.join(f'<p><strong>{counts[k] if attention is not None else "—"}</strong> {escape(k.upper() if k=="rfi" else k.title())}</p>'
                       for k in dict.fromkeys(['issue','rfi','punch',*counts]))
-    return f"""<div class="grid"><div class="panel"><h2>Framework templates</h2><table>
+    reconciliation = root.find(NS + 'reconciliation')
+    freshness = ''
+    if reconciliation is not None:
+        freshness = ('<div class="panel"><h2>Reconciliation</h2><p>'
+                     + escape(reconciliation.get('status', 'unknown')) + ' · '
+                     + escape(reconciliation.get('checked-at', 'Unknown time')) + '</p>'
+                     + ''.join('<p>' + escape(item.text or '') + '</p>' for item in reconciliation)
+                     + '</div>')
+    return freshness + f"""<div class="grid"><div class="panel"><h2>Framework templates</h2><table>
 <thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div><div class="panel"><h2>Open items recorded</h2>{tallies}</div>
 <div class="panel"><h2>Workflow progress</h2>{progress_donut(root, nodes)}</div></div>"""
@@ -414,7 +438,7 @@ def playbook_detail(definition, steps, records):
             f'<h4>Playbook-level records</h4>{records or "<p>No records linked.</p>"}{source}</aside></div>')
 
 
-def render(root, charter=None, playbooks=None):
+def render(root, charter=None, playbooks=None, charter_error=None):
     if root.tag != NS + "project-state" or root.get("schema-version") != "0.1":
         raise ValueError("Expected a KIS v0.1 project-state manifest")
     project = root.find(f"{NS}header/{NS}project")
@@ -474,6 +498,7 @@ def render(root, charter=None, playbooks=None):
         notes.append(f'<article id="{target}" hidden><small>{kind}</small><h3>{name}</h3>'
                      f'<p>{" · ".join([caption, *labels])}</p>{records}</article>')
     title = escape(project.get("name"))
+    charter_html = ('<p>' + escape(charter_error) + '</p>') if charter_error else charter_table(charter)
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Project dashboard</title><style>{STYLE}</style>
@@ -488,7 +513,7 @@ def render(root, charter=None, playbooks=None):
 <section class="pinned" id="workflow" aria-labelledby="playbook-bar-label">
 <h2 class="bar-label" id="playbook-bar-label">Playbook Bar</h2>
 {workflow_cards(root, nodes)}</section>
-<main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_table(charter)}</section>
+<main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_html}</section>
 <section id="framework"><h1>Framework</h1>{framework(root,nodes)}</section>{''.join(notes)}</main>
 <script>{SCRIPT}</script></html>"""
 
@@ -497,8 +522,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--oil", type=Path, help="OIL workbook or exported Charter CSV")
+    parser.add_argument("--project-root", type=Path, help="Root for registered source paths; defaults to manifest directory")
+    parser.add_argument("--edr", "--oil", dest="edr", type=Path, help="EDR workbook or exported Charter CSV (legacy --oil supported)")
     parser.add_argument("--playbooks", type=Path, help="Step summaries keyed by pinned playbook URL")
     args = parser.parse_args()
     playbooks = json.loads(args.playbooks.read_text(encoding="utf-8")) if args.playbooks else None
-    args.output.write_text(render(ET.parse(args.manifest).getroot(), args.oil, playbooks), encoding="utf-8")
+    root = ET.parse(args.manifest).getroot()
+    charter = args.edr or manifest_charter(root, args.project_root or args.manifest.parent)
+    args.output.write_text(render(root, charter, playbooks), encoding="utf-8")

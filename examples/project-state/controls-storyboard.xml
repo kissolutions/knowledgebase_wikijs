@@ -7,7 +7,7 @@
   <!-- Entirely synthetic storyboard. Referenced project files and approvals are illustrative. -->
   <header>
     <project id="DEMO-CTL" name="Synthetic controls project"
-             description="Illustrative controls coordination and dashboard storyboard"/>
+             description="Illustrative controls coordination and dashboard storyboard" charter-source-ref="charter"/>
     <dependencies>
       <core name="knowledgebase_wikijs"
             location="https://github.com/kissolutions/knowledgebase_wikijs">
@@ -55,6 +55,8 @@
     </dependencies>
   </header>
   <sources>
+    <file id="charter" name="EDR Charter export" location="controls-charter.csv"
+          availability="unknown"/>
     <file id="per" name="Project Engineering Register" location="registers/project-per.xlsx"
           revision="R03" observed-at="2026-12-02T00:00:00Z" availability="available"/>
     <file id="edp" name="Equipment Device Points" location="registers/project-edp.xlsx"

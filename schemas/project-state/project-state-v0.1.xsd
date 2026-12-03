@@ -61,6 +61,7 @@
     <xs:attribute name="location" type="xs:anyURI"/>
     <xs:attribute name="revision" type="xs:string"/>
     <xs:attribute name="sha256" type="ps:Sha256"/>
+    <xs:attribute name="revision-sha256" type="ps:Sha256"/>
     <xs:attribute name="observed-at" type="xs:dateTime"/>
     <xs:attribute name="availability" default="unknown">
       <xs:simpleType><xs:restriction base="xs:string">
@@ -81,6 +82,7 @@
     <xs:attribute name="source-ref" type="xs:IDREF" use="required"/>
     <xs:attribute name="record" type="xs:string"/>
     <xs:attribute name="revision" type="xs:string"/>
+    <xs:attribute name="sha256" type="ps:Sha256"/>
     <xs:attribute name="note" type="xs:string"/>
   </xs:complexType>
 
@@ -198,6 +200,7 @@
                 <xs:attribute name="id" type="xs:string" use="required"/>
                 <xs:attribute name="name" type="xs:string" use="required"/>
                 <xs:attribute name="description" type="xs:string"/>
+                <xs:attribute name="charter-source-ref" type="xs:IDREF"/>
                 <xs:attribute name="owner" type="xs:string"/>
                 <xs:attribute name="location" type="xs:anyURI"/>
               </xs:complexType>

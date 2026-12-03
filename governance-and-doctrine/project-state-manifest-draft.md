@@ -2,7 +2,7 @@
 
 The Project State Manifest gives tools a readable snapshot of a developing engineering project. It brings workflow, declared acceptances, validation results, open-item references, file revisions and recent history together for dashboard use and AI inquiry.
 
-**Status — v0.1 pilot.** The XML contract, reusable [Project Dashboard template](../templates/project-dashboard/README.md), renderer and synthetic storyboard are available. Live source adapters and scheduled reconciliation remain future work.
+**Status — v0.1 pilot.** The XML contract, reusable [Project Dashboard template](../templates/project-dashboard/README.md), renderer and synthetic storyboard are available. A [local file reconciliation pilot](project-state-reconciliation.md) is available. Domain/register adapters and scheduled reconciliation remain future work.
 
 See the [SEBoK design rationale](project-state-manifest-sebok-rationale.md) for the supporting concepts, local design choices and review limitations.
 
@@ -147,7 +147,7 @@ PER scope/WP dashboards can be opened through evidence references in this draft.
 
 ## Reconciliation and archiving
 
-A proposed reconciler reads registered sources and records what it successfully observed. It preserves explicit decisions, identifies differences, refreshes supported observations and records uncertainties. Conflicting declarations remain available for review. An unavailable source keeps its last observation time and availability status visible.
+The local reconciliation pilot reads registered files and records what it successfully observed. It preserves explicit decisions, identifies differences, refreshes supported observations and records uncertainties. Conflicting declarations remain available for review. An unavailable source keeps its last observation time and availability status visible.
 
 A current snapshot records the project condition. An issued archive preserves that condition at its cutoff. A baseline is a separately authorized configuration reference; package creation alone establishes no baseline.
 
@@ -162,4 +162,4 @@ The archive's file inventory and checksums establish package integrity. The Proj
 - Which source changes can reliably flag a targeted check for review?
 - How should purpose-qualified blockers and incomplete source coverage appear visually?
 
-No scheduled reconciliation runs or production project migrations are introduced by this draft.
+Manual local reconciliation is implemented. Scheduled reconciliation and production project migrations remain subject to project-specific setup.
