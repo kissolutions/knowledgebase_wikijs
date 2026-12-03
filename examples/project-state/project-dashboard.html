@@ -9,10 +9,10 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 #menu,#close{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 13px}
 #menu{font-size:24px;line-height:1.2}main{max-width:1250px;margin:auto;padding:26px 4vw 60px}
 h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{margin:4px 0}
-.track{display:flex;align-items:stretch;overflow-x:auto;list-style:none;padding:4px 3px 14px;margin:0 0 22px}
-.track li{display:flex;flex:1 0 155px}.track li+li:before{content:"→";align-self:center;color:#96b9e7;padding:0 7px}
+.track{display:flex;flex-wrap:wrap;align-items:stretch;row-gap:16px;list-style:none;padding:4px 3px 14px;margin:0 0 22px}
+.track li{display:flex;flex:0 1 14rem;min-width:0;max-width:100%}.track li+li:before{content:"→";align-self:center;color:#96b9e7;padding:0 7px}
 .step,article,dl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:16px}
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;color:white;text-decoration:none}
+.step{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-width:0;overflow-wrap:anywhere;color:white;text-decoration:none}
 .step strong{margin-bottom:auto}.playbook{min-height:150px;border-top:3px solid var(--accent)}.milestone{align-self:center;padding:8px 12px;gap:2px;line-height:1.25;border-top:3px solid #79b9ff}
 small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
 .badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
@@ -24,7 +24,8 @@ dialog::backdrop{background:#050b16ab}.selector{display:flex;border:1px solid va
 .selector button[aria-pressed=true]{background:#155d55;color:white}#close{margin:14px 0}
 nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
 dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
-@media(max-width:650px){.project{display:none}.track{display:block}.track li{display:block}
+@media(max-width:650px){.project{display:none}}
+@media(max-width:500px){.track{display:block}.track li{display:block}
 .track li+li:before{content:"↓";display:block;padding-left:20px}.step{gap:2px}.playbook{min-height:112px}}
 </style>
 <header><button id="menu" aria-label="Open dashboard navigation" aria-haspopup="dialog">⋮</button>
