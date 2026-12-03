@@ -137,7 +137,7 @@ This first draft requires no dependency graph for every validation input. Popula
 
 ## Attention badges and the thinking space
 
-Keep authoritative issues, RFIs and punch items in their existing registers. The manifest carries enough observed information to display and navigate them. Free-text follow-up is grounded in those records and their source revisions.
+Keep authoritative issues, RFIs and punch items in their existing registers. MEP projects currently keep RFIs and Issues in the EDR. Controls projects use the PER. Larger projects may use both with explicitly recorded authority and originating record references. The manifest carries enough observed information to display and navigate them. Free-text follow-up is grounded in those records and their source revisions.
 
 For each workflow node, count distinct open attention items with a matching association. Count blocking items once, and count other incomplete items separately. If duplicate associations classify one item as both blocking and incomplete for the same purpose, blocking takes precedence and the consumer reports the discrepancy. A concern can be blocking for one purpose and incomplete for another. Show that qualification when present.
 
@@ -155,7 +155,7 @@ PER scope/WP dashboards can be opened through evidence references in this draft.
 
 ## Reconciliation and archiving
 
-The local reconciliation pilot reads registered files and records what it successfully observed. It preserves explicit decisions, identifies differences, refreshes supported observations and records uncertainties. Conflicting declarations remain available for review. An unavailable source keeps its last observation time and availability status visible.
+The local reconciliation pilot reads registered files and records what it successfully observed. Assessed reconciliation outputs must also publish What changed and What may be impacted synopses, including unconfirmed effects and the distinction between changed calculations and selections confirmed suitable. Follow the [reconciliation procedure](project-state-reconciliation.md) for the current adapter coverage and future synopsis implementation. It preserves explicit decisions, identifies differences, refreshes supported observations and records uncertainties. Conflicting declarations remain available for review. An unavailable source keeps its last observation time and availability status visible.
 
 A current snapshot records the project condition. An issued archive preserves that condition at its cutoff. A baseline is a separately authorized configuration reference; package creation alone establishes no baseline.
 

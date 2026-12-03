@@ -20,7 +20,7 @@ Optional inputs provide the full charter and step descriptions.
 python scripts/render_project_dashboard.py /path/to/project-state.xml /path/to/project-dashboard.html --edr /path/to/charter.csv --playbooks /path/to/playbook-steps.json
 ```
 
-The charter accepts a label/value CSV or an EDR workbook with a Charter tab. Workbook input requires `openpyxl`. The step JSON maps each playbook's exact `definition` URI to an ordered array of objects with `title`, `description` and `output`. Missing step summaries display as unavailable. Follow the [synthetic inputs](../../examples/project-state/) for their file shapes.
+The charter accepts a label/value CSV or an EDR workbook with a Charter tab. Custom project labels and sections are rendered from the supplied populated rows. Workbook input requires `openpyxl`. The step JSON maps each playbook's exact `definition` URI to an ordered array of objects with `title`, `description` and `output`. Missing step summaries display as unavailable. Follow the [synthetic inputs](../../examples/project-state/) for their file shapes.
 
 The template's schema location is relative to its location in this repository. When moving the XML, update `xsi:schemaLocation` to the schema's actual location if using a validating editor. The renderer requires the v0.1 namespace and schema-version. Validate inputs against the XSD before issuing a dashboard.
 

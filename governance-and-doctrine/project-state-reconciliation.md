@@ -2,11 +2,15 @@
 
 Status — implementation pilot. Applies to projects adopting the Project State Manifest.
 
-The **Engineering Data Register (EDR)** is the Excel home for the project charter and the applicable extracted design data. Existing OIL workbooks are legacy EDR instances. Adoption can register an existing workbook at its current filename. The PER retains its Project Engineering Register name and role.
+The **Engineering Data Register (EDR)** is MEP design’s current counterpart to the controls Project Engineering Register (PER). It holds the project charter, extracted engineering data, RFIs and Issues for the small-project workflow. Existing OIL workbooks are legacy EDR instances. Adoption can register an existing workbook at its current filename. The PER retains its Project Engineering Register name and role.
+
+Future-build note — larger projects may use both an EDR and a PER when scope, equipment and coordination records become harder to manage together. Register each actual file and identify which register owns each record. Shared summaries need originating file and record IDs to avoid double counting. Introduce the split when project scale warrants it. The current small MEP workflow relies on an accurate equipment schedule as its engineering basis.
 
 ## Charter authority
 
 Keep the full charter and engineering tables in the EDR. Register its path, revision and content fingerprint under Sources. Set the header project's optional `charter-source-ref` to that source ID. The dashboard reads the Charter tab from that workbook when generated. A label/value CSV export can supply the same view.
+
+Read project information from the Charter page, including project-specific labels and custom sections. Preserve their wording and values in the dashboard view. Read the populated label/value rows without requiring a fixed field catalog for each project. Engineering tables and the full charter remain in Excel.
 
 The manifest keeps basic project identity and a reference to the EDR. Resolve a conflict between those identity fields and the EDR explicitly. The current adapter renders the supplied charter and observes file changes. Automatic identity-field mapping awaits an agreed EDR layout.
 
@@ -17,6 +21,18 @@ The generated HTML is a derived snapshot containing displayed charter informatio
 When new information arrives, investigate from the initial playbook to locate where project data first changes. An agent or PE compares the changed data with other work's inputs, assumptions, outputs and validation evidence. Record New Info on the origin scope and Impacted with a short reason on each potentially affected scope. Uncertain impact remains explicit for inquiry. Independent scopes keep their recorded progress.
 
 Use the node's optional `change` element for the active New Info or Impacted disposition. Its status overlays the recorded workflow state and preserves previous acceptance evidence. Needs Review denotes work explicitly awaiting review. Resolve each change with a recorded disposition and remove its active change element when addressed. The local file adapter reports file-level review prompts. Semantic New Info and Impacted assignments require the impact assessment.
+
+## Published change and impact synopsis
+
+Each assessed reconciliation must publish a human-readable **What changed** synopsis and a **What may be impacted** synopsis in its saved reconciliation output and dashboard. Include potential effects while they are still unconfirmed. Associate the assessment with its source revisions, date and available evidence. Missing impact knowledge remains explicit.
+
+What changed describes the observed data difference and its source. A file fingerprint change establishes that content differs. An engineering synopsis identifies the changed values, assumptions or scope when that comparison has been performed.
+
+What may be impacted explains the possible consequences at the affected work-product or decision level. State which effects are confirmed, possible, checked and unaffected, or still unknown. A changed calculation and an unchanged device selection can coexist. For example, an updated load can require recalculation while the selected equipment remains suitable after its capacity is checked. Record an untested equipment selection as potentially affected until that check supplies a basis.
+
+Publish the reason, affected scope and useful next validation or PE question for each potential impact. Findings can identify a calculation requiring a rerun while retaining a supported equipment selection. New Info and Impacted dispositions follow those scoped assessments. Independent work keeps its recorded progress.
+
+Preserve assessed synopses with the reconciliation event and its input revisions. A later observation must identify whether that assessment still applies, requires updating or has been superseded. The current local-file pilot publishes file-level observations and review prompts. Structured storage and dashboard presentation of the richer assessed synopsis remain adapter work.
 
 ## Official run closeout
 
@@ -60,8 +76,8 @@ This first adapter covers local source availability, content fingerprints, suppl
 
 The next adapters should cover the following.
 
-- EDR field mappings and worksheet or record changes, to narrow whole-file review prompts.
-- PER issues, RFIs and punch records, with distinct counts, originating IDs and source coverage.
+- EDR worksheet and record changes, to narrow whole-file review prompts. Render custom Charter rows directly.
+- EDR and PER Issues, RFIs and applicable punch records, with distinct counts, originating file/record IDs and source coverage. Select the register actually used by the project.
 - Workbook template versions and separate Starting, In use, Last reconciled and Domain version observations.
 - Domain repository versions, adopted playbook definitions and changelog comparison.
 - Validation outputs and explicit input/output relationships.
