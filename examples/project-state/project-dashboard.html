@@ -19,9 +19,7 @@ small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weigh
 .review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
 dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,95vw);height:100dvh;max-height:none;
 background:#0f1b31;color:white;border:0;border-right:1px solid var(--border);padding:22px 14px}
-dialog::backdrop{background:#050b16ab}.selector{display:flex;border:1px solid var(--border);border-radius:24px;padding:3px}
-.selector button{flex:auto;border:0;background:transparent;border-radius:20px;padding:7px 8px;font-size:14px}
-.selector button[aria-pressed=true]{background:#155d55;color:white}#close{margin:14px 0}
+dialog::backdrop{background:#050b16ab}#close{margin:0 0 14px}
 aside a,nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
 dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
 @media(max-width:650px){.project{display:none}}
@@ -29,8 +27,8 @@ dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{
 .track li+li:before{content:"↓";display:block;padding-left:20px}.step{gap:2px}.playbook{min-height:112px}}
 
 body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header,.pinned{flex:none}.pinned{background:#152640;border-bottom:1px solid var(--border);overflow:auto;max-height:38dvh;padding:10px 4vw}
-.pinned .track{margin:0;padding-bottom:2px}.pinned dl{margin:0;padding:10px;background:transparent}
+header,.project-header,.pinned{flex:none}.pinned{background:#152640;border-bottom:1px solid var(--border);overflow:auto;max-height:38dvh;padding:10px 4vw}
+.pinned .track{margin:0;padding-bottom:2px}.project-header dl{margin:0;padding:10px 4vw;border:0;border-radius:0;background:#152640;gap:4px 22px}.project-header,.pinned{border-bottom:1px solid var(--border)}
 main{overflow:auto;width:100%;flex:1;margin:0 auto;min-height:0}.step.active{outline:2px solid var(--accent);outline-offset:-2px}
 .track .step{cursor:pointer;text-align:left}.toc{display:block;margin:4px 0;width:100%;border:0;border-radius:8px;text-align:left;background:none;padding:9px 12px}
 .toc b{color:var(--accent);font-size:13px;margin-right:10px}.toc.active,.toc:hover{background:#34528a;box-shadow:inset 3px 0 var(--accent)}
@@ -52,17 +50,15 @@ table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:t
 @media(max-width:760px){.play-detail{grid-template-columns:1fr}}
 </style>
 <header><button id="menu" aria-label="Open dashboard navigation" aria-haspopup="dialog">⋮</button>
-<b>KIS <span>/ Project dashboard</span></b><span class="project">Synthetic controls project</span></header>
+<b>KIS <span>/ Project dashboard</span></b></header>
 <dialog id="drawer" aria-label="Dashboard navigation">
-<div class="selector" role="group" aria-label="Dashboard view">
-<button data-view="info" aria-pressed="false">Project info</button>
-<button data-view="flow" aria-pressed="true">Playbook workflow</button></div>
 <button id="close" aria-label="Close navigation">Close ×</button>
 <nav aria-label="Table of contents"><button class="toc" data-page="charter"><b>1</b>Project info</button>
 <button class="toc active" data-page="framework"><b>2</b>Framework</button>
 <div class="subnav"><button class="toc" data-page="node-intake">Source and Scope Intake</button><button class="toc" data-page="node-scope-review">Source and Scope</button><button class="toc" data-page="node-inventory">Engineering Inventory and Reconciliation</button><button class="toc" data-page="node-inventory-review">Engineering Inventory</button><button class="toc" data-page="node-architecture-review">Architecture and Detailed Design</button></div></nav></dialog>
-<div class="pinned"><div data-header="info" hidden><strong>Synthetic controls project</strong><dl><div><dt>Project ID</dt><dd>DEMO-CTL</dd></div><div><dt>Manifest revision</dt><dd>DRAFT-01</dd></div><div><dt>Generated</dt><dd>2026-12-02T00:00:00Z</dd></div><div><dt>Core</dt><dd>knowledgebase_wikijs</dd></div><div><dt>Domains</dt><dd>controls-engineering</dd></div></dl></div>
-<div data-header="flow"><ol class="track" aria-label="Playbook workflow"><li><button class="step playbook" data-page="node-intake"><small>playbook</small><strong>Source and Scope Intake</strong><span class="badge">Needs Review</span></button></li><li><button class="step milestone" data-page="node-scope-review"><small>milestone</small><strong>Source and Scope</strong><span class="badge review">Needs Review</span></button></li><li><button class="step playbook" data-page="node-inventory"><small>playbook</small><strong>Engineering Inventory and Reconciliation</strong><span class="badge">In Progress</span></button></li><li><button class="step milestone" data-page="node-inventory-review"><small>milestone</small><strong>Engineering Inventory</strong><span class="badge">Needs Review</span></button></li><li><button class="step milestone" data-page="node-architecture-review"><small>milestone</small><strong>Architecture and Detailed Design</strong><span class="badge">Proposed</span></button></li></ol></div></div>
+<div class="project-header"><dl><div><dt>Project</dt><dd>Synthetic controls project</dd></div><div><dt>Project ID</dt><dd>DEMO-CTL</dd></div><div><dt>Manifest revision</dt><dd>DRAFT-01</dd></div><div><dt>Generated</dt><dd>2026-12-02T00:00:00Z</dd></div><div><dt>Core</dt><dd>knowledgebase_wikijs</dd></div><div><dt>Domains</dt><dd>controls-engineering</dd></div></dl></div>
+<section class="pinned" id="workflow" aria-label="Playbook workflow">
+<ol class="track" aria-label="Playbook workflow"><li><button class="step playbook" data-page="node-intake"><small>playbook</small><strong>Source and Scope Intake</strong><span class="badge">Needs Review</span></button></li><li><button class="step milestone" data-page="node-scope-review"><small>milestone</small><strong>Source and Scope</strong><span class="badge review">Needs Review</span></button></li><li><button class="step playbook" data-page="node-inventory"><small>playbook</small><strong>Engineering Inventory and Reconciliation</strong><span class="badge">In Progress</span></button></li><li><button class="step milestone" data-page="node-inventory-review"><small>milestone</small><strong>Engineering Inventory</strong><span class="badge">Needs Review</span></button></li><li><button class="step milestone" data-page="node-architecture-review"><small>milestone</small><strong>Architecture and Detailed Design</strong><span class="badge">Proposed</span></button></li></ol></section>
 <main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1><table class="charter"><tr class="section-row"><th colspan="2">PROJECT CHARTER</th></tr><tr><th>PROJECT NAME</th><td>Synthetic controls project</td></tr><tr><th>PROJECT LOCATION</th><td>Demonstration facility</td></tr><tr><th>MAP LINK</th><td>—</td></tr><tr><th>PROJECT TAGS</th><td>Controls coordination</td></tr><tr><th>SQUARE FOOTAGE</th><td>—</td></tr><tr><th>PROJECT FOLDER</th><td>Demo project workspace</td></tr><tr class="section-row"><th colspan="2">CONTACTS</th></tr><tr><th>OWNER</th><td>Demo facilities team</td></tr><tr><th>ARCHITECT</th><td>—</td></tr><tr><th>STRUCTURAL</th><td>—</td></tr><tr><th>CIVIL</th><td>—</td></tr><tr><th>GC</th><td>—</td></tr><tr><th>KITCHEN</th><td>—</td></tr><tr><th>OTHERS</th><td>Demo controls designer</td></tr><tr class="section-row"><th colspan="2">CODE ANALYSIS</th></tr><tr><th>AHJ</th><td>—</td></tr><tr><th>Codes</th><td>—</td></tr><tr class="section-row"><th colspan="2">PROJECT SCOPE</th></tr><tr><th>OVERALL PROJECT SCOPE</th><td>Coordinate the controls inventory and preliminary architecture.</td></tr><tr><th>M</th><td>Review equipment interfaces.</td></tr><tr><th>P</th><td>—</td></tr><tr><th>E</th><td>Coordinate controller power and point inventory.</td></tr><tr><th>T</th><td>—</td></tr><tr class="section-row"><th colspan="2">OTHER STUFF</th></tr></table></section>
 <section id="framework"><h1>Framework</h1><div class="grid"><div class="panel"><h2>Framework templates</h2><table>
 <thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>
@@ -87,6 +83,7 @@ document.querySelectorAll('.play-detail').forEach(layout => {
 function openPage(id) {
   for (const page of main.children) page.hidden = page.id !== id;
   document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+  document.querySelector('#workflow').hidden = id === 'charter';
   main.scrollTop = 0;
 }
 document.querySelector('#menu').onclick = () => drawer.showModal();
@@ -94,11 +91,6 @@ document.querySelector('#close').onclick = () => drawer.close();
 drawer.onclick = e => {
   if(e.target === drawer && e.clientX >= drawer.getBoundingClientRect().right) drawer.close();
 };
-document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {
-  document.querySelectorAll('[data-header]').forEach(h => h.hidden = h.dataset.header !== button.dataset.view);
-  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === button));
-  drawer.close();
-});
 document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => {
   openPage(button.dataset.page);
   if(drawer.open) drawer.close();

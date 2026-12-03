@@ -28,9 +28,7 @@ small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weigh
 .review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
 dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,95vw);height:100dvh;max-height:none;
 background:#0f1b31;color:white;border:0;border-right:1px solid var(--border);padding:22px 14px}
-dialog::backdrop{background:#050b16ab}.selector{display:flex;border:1px solid var(--border);border-radius:24px;padding:3px}
-.selector button{flex:auto;border:0;background:transparent;border-radius:20px;padding:7px 8px;font-size:14px}
-.selector button[aria-pressed=true]{background:#155d55;color:white}#close{margin:14px 0}
+dialog::backdrop{background:#050b16ab}#close{margin:0 0 14px}
 aside a,nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
 dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
 @media(max-width:650px){.project{display:none}}
@@ -40,8 +38,8 @@ dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{
 
 STYLE += """
 body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header,.pinned{flex:none}.pinned{background:#152640;border-bottom:1px solid var(--border);overflow:auto;max-height:38dvh;padding:10px 4vw}
-.pinned .track{margin:0;padding-bottom:2px}.pinned dl{margin:0;padding:10px;background:transparent}
+header,.project-header,.pinned{flex:none}.pinned{background:#152640;border-bottom:1px solid var(--border);overflow:auto;max-height:38dvh;padding:10px 4vw}
+.pinned .track{margin:0;padding-bottom:2px}.project-header dl{margin:0;padding:10px 4vw;border:0;border-radius:0;background:#152640;gap:4px 22px}.project-header,.pinned{border-bottom:1px solid var(--border)}
 main{overflow:auto;width:100%;flex:1;margin:0 auto;min-height:0}.step.active{outline:2px solid var(--accent);outline-offset:-2px}
 .track .step{cursor:pointer;text-align:left}.toc{display:block;margin:4px 0;width:100%;border:0;border-radius:8px;text-align:left;background:none;padding:9px 12px}
 .toc b{color:var(--accent);font-size:13px;margin-right:10px}.toc.active,.toc:hover{background:#34528a;box-shadow:inset 3px 0 var(--accent)}
@@ -80,6 +78,7 @@ document.querySelectorAll('.play-detail').forEach(layout => {
 function openPage(id) {
   for (const page of main.children) page.hidden = page.id !== id;
   document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+  document.querySelector('#workflow').hidden = id === 'charter';
   main.scrollTop = 0;
 }
 document.querySelector('#menu').onclick = () => drawer.showModal();
@@ -87,11 +86,6 @@ document.querySelector('#close').onclick = () => drawer.close();
 drawer.onclick = e => {
   if(e.target === drawer && e.clientX >= drawer.getBoundingClientRect().right) drawer.close();
 };
-document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {
-  document.querySelectorAll('[data-header]').forEach(h => h.hidden = h.dataset.header !== button.dataset.view);
-  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === button));
-  drawer.close();
-});
 document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => {
   openPage(button.dataset.page);
   if(drawer.open) drawer.close();
@@ -201,7 +195,7 @@ def render(root, charter=None, playbooks=None):
     if root.tag != NS + "project-state" or root.get("schema-version") != "0.1":
         raise ValueError("Expected a KIS v0.1 project-state manifest")
     project = root.find(f"{NS}header/{NS}project")
-    metadata = [("Project ID", project.get("id")), ("Owner", project.get("owner")),
+    metadata = [("Project", project.get("name")), ("Project ID", project.get("id")), ("Owner", project.get("owner")),
                 ("Location", project.get("location")), ("Manifest revision", root.get("revision")),
                 ("Generated", root.get("generated-at"))]
     deps = root.find(f"{NS}header/{NS}dependencies")
@@ -266,17 +260,15 @@ def render(root, charter=None, playbooks=None):
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Project dashboard</title><style>{STYLE}</style>
 <header><button id="menu" aria-label="Open dashboard navigation" aria-haspopup="dialog">⋮</button>
-<b>KIS <span>/ Project dashboard</span></b><span class="project">{title}</span></header>
+<b>KIS <span>/ Project dashboard</span></b></header>
 <dialog id="drawer" aria-label="Dashboard navigation">
-<div class="selector" role="group" aria-label="Dashboard view">
-<button data-view="info" aria-pressed="false">Project info</button>
-<button data-view="flow" aria-pressed="true">Playbook workflow</button></div>
 <button id="close" aria-label="Close navigation">Close ×</button>
 <nav aria-label="Table of contents"><button class="toc" data-page="charter"><b>1</b>Project info</button>
 <button class="toc active" data-page="framework"><b>2</b>Framework</button>
 <div class="subnav">{''.join(navigation)}</div></nav></dialog>
-<div class="pinned"><div data-header="info" hidden><strong>{title}</strong><dl>{fields}</dl></div>
-<div data-header="flow"><ol class="track" aria-label="Playbook workflow">{''.join(steps)}</ol></div></div>
+<div class="project-header"><dl>{fields}</dl></div>
+<section class="pinned" id="workflow" aria-label="Playbook workflow">
+<ol class="track" aria-label="Playbook workflow">{''.join(steps)}</ol></section>
 <main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_table(charter)}</section>
 <section id="framework"><h1>Framework</h1>{framework(root,nodes)}</section>{''.join(notes)}</main>
 <script>{SCRIPT}</script></html>"""
