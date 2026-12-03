@@ -31,11 +31,19 @@ animation:status-pulse 2.4s ease-in-out 2}
 .playbook-card .badge,.milestone-row .milestone-dot{animation:none!important}}
 .bar-label{display:block;margin:0;padding:0 0 5px;font-size:12px;letter-spacing:.06em;color:#c5d9f6}
 .project-header .bar-label{padding:6px 4vw 0}
+.track>li{flex:1 1 29rem}
+.playbook-card{display:flex;align-items:stretch}
+.playbook-card .step{flex:1 1 12rem;justify-content:center;padding:10px 12px}
+.playbook-card .milestone-list{flex:1 1 13rem;display:flex;flex-direction:column;justify-content:center;
+padding:6px 8px;border-left:1px solid #546b8b}
 .milestone-list{list-style:none;margin:0;padding:0 8px 8px}
 .milestone-row{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-radius:5px;
-background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:13px}
+background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:13px;overflow-wrap:anywhere}
 .milestone-row:hover,.milestone-row.active{background:#34528a}
 .milestone-dot{width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none;align-self:center}
+@media(max-width:420px){.playbook-card{flex-direction:column}
+.playbook-card .step,.playbook-card .milestone-list{flex:auto}
+.playbook-card .milestone-list{border-left:0;border-top:1px solid #546b8b}}
 small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
 .badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
 .review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
