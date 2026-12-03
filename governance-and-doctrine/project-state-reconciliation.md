@@ -12,6 +12,12 @@ The manifest keeps basic project identity and a reference to the EDR. Resolve a 
 
 The generated HTML is a derived snapshot containing displayed charter information. Regenerate it after an EDR update. Include the Excel workbook and the project's applicable evidence in a human handoff.
 
+## Change impact assessment
+
+When new information arrives, investigate from the initial playbook to locate where project data first changes. An agent or PE compares the changed data with other work's inputs, assumptions, outputs and validation evidence. Record New Info on the origin scope and Impacted with a short reason on each potentially affected scope. Uncertain impact remains explicit for inquiry. Independent scopes keep their recorded progress.
+
+Use the node's optional `change` element for the active New Info or Impacted disposition. Its status overlays the recorded workflow state and preserves previous acceptance evidence. Needs Review denotes work explicitly awaiting review. Resolve each change with a recorded disposition and remove its active change element when addressed. The local file adapter reports file-level review prompts. Semantic New Info and Impacted assignments require the impact assessment.
+
 ## Official run closeout
 
 At the end of every official playbook run or rerun, save the changed work products, then update the affected workflow states in the manifest. Capture the playbook definition/version, scope, actor and time where known. Add named validation results with the input revisions or fingerprints, run outputs and findings. Update affected milestone decisions only according to the decision authority and scope actually recorded.
@@ -42,7 +48,7 @@ This ties the revision to the observed fingerprint through `revision-sha256`. Ex
 
 Evidence can record `revision` and optional `sha256` for the input used by a validation or acceptance. Changed sources flag directly linked validations and acceptance references for review. Exact differences against the recorded input also trigger review. A whole-file edit is a conservative review prompt for that linked evidence. A PE can determine that the edited worksheet or record is outside the affected scope and record that disposition.
 
-The reconciler preserves declared workflow states, decisions, results and existing review flags. Unavailable sources produce coverage findings. Unknown or indirect impact needs inquiry. No transitive engineering invalidation is inferred from display order. The donut's ghosting remains a presentation cue.
+The reconciler preserves declared workflow states, decisions, results and existing review flags. Unavailable sources produce coverage findings. Unknown or indirect impact needs inquiry. No transitive engineering invalidation is inferred from display order. The donut shows a muted outer strip for recorded Needs Review, Impacted or New Info dispositions. Its center retains the recorded progress. Later independent work keeps its color.
 
 A local lock prevents overlapping reconciler runs. The script checks the manifest and successfully observed sources again before saving. It replaces each output atomically. If HTML saving fails after the manifest is saved, regenerate HTML from that saved manifest. A stale lock following abrupt process termination requires confirmation that the previous process has finished before removing it.
 
@@ -65,6 +71,6 @@ Trigger reconciliation after official runs and review dispositions, on project r
 
 ## Compatibility
 
-The v0.1 XSD gains optional `project/@charter-source-ref`, `Evidence/@sha256` and `Source/@revision-sha256`. Existing v0.1 manifests continue to validate with the updated schema. Consumers using an earlier copy of the XSD need the updated schema before validating these attributes.
+The v0.1 XSD gains an optional workflow node `change` element and optional `project/@charter-source-ref`, `Evidence/@sha256` and `Source/@revision-sha256`. Existing v0.1 manifests continue to validate with the updated schema. Consumers using an earlier copy of the XSD need the updated schema before validating these attributes.
 
 Only blank contracts, reusable code and synthetic tests belong in public framework storage.

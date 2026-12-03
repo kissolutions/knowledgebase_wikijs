@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reconcile_project_state import NS, reconcile
-from render_project_dashboard import render
+from render_project_dashboard import display_state, progress_donut, render, workflow_cards
 
 
 MANIFEST = """<project-state xmlns="urn:kis:project-state:0.1" schema-version="0.1"
@@ -137,6 +137,25 @@ class ReconciliationTests(unittest.TestCase):
                                     'reconcile_project_state.py'), str(manifest)], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(manifest.read_text(), MANIFEST)
+
+    def test_review_and_impact_preserve_progress_and_independent_work(self):
+        node = self.root.find(f'{NS}workflow/{NS}node')
+        node.find(NS + 'acceptance-ref').set('review-needed', 'true')
+        independent = ET.SubElement(self.root.find(NS + 'workflow'), NS + 'node',
+                                    {'id': 'independent', 'name': 'Independent', 'kind': 'playbook'})
+        ET.SubElement(independent, NS + 'state', {'basis': 'declared'}).text = 'Validated'
+        nodes = {'intake': node, 'independent': independent}
+        gauge = progress_donut(self.root, nodes)
+        self.assertIn('#92865c', gauge)
+        self.assertIn('Needs Review · Previously Accepted', gauge)
+        self.assertIn('Independent</strong><small>Validated</small>', gauge)
+        self.assertNotIn('Prerequisite pending', gauge)
+        self.assertIn('badge review status', workflow_cards(self.root, nodes))
+        ET.SubElement(node, NS + 'change', {'status': 'Impacted', 'reason': 'Scope changed'})
+        self.assertEqual(display_state(node), 'Impacted')
+        self.assertEqual(node.findtext(NS + 'state'), 'Accepted')
+        self.assertIn('#99765c', progress_donut(self.root, nodes))
+        self.assertIn('badge impacted status', workflow_cards(self.root, nodes))
 
 
 if __name__ == '__main__':

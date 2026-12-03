@@ -83,12 +83,15 @@
     <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
           definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
       <state basis="declared">Accepted</state>
+      <change status="Impacted" reason="Storyboard simulation. Revised scope may affect inventory coverage. Reconcile the affected records."/>
     </node>
     <node id="inventory-review" name="Engineering Inventory" kind="milestone">
       <state basis="declared">Accepted</state>
+      <change status="Impacted" reason="Storyboard simulation. Revised scope may affect inventory coverage. Reconcile the affected records."/>
     </node>
     <node id="architecture-review" name="Architecture and Detailed Design" kind="milestone">
       <state basis="declared">Accepted</state>
+      <change status="Impacted" reason="Storyboard simulation. Revised scope may affect inventory coverage. Reconcile the affected records."/>
     </node>
     <node id="demo-coordination" name="Design Coordination (Demo)" kind="playbook" version="0.1"
           definition="storyboard:design-coordination">

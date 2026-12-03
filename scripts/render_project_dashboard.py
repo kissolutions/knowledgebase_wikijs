@@ -55,7 +55,10 @@ background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:1
 .milestone-dot{width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none;align-self:center}
 small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
 .badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
-.review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
+.badge.review{background:#f2ce54;color:#29230e}
+.badge.impacted{background:#ef964b;color:#2f1d0e}
+.badge.new-info{background:#72c8e9;color:#122c38}
+article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
 dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,95vw);height:100dvh;max-height:none;
 background:#0f1b31;color:white;border:0;border-right:1px solid var(--border);padding:22px 14px}
 dialog::backdrop{background:#050b16ab}#close{margin:0 0 14px}
@@ -236,6 +239,13 @@ def workflow_state(node):
     return 'In Progress' if state.lower() == 'running' else state
 
 
+def display_state(node):
+    change = node.find(NS + 'change')
+    if change is not None:
+        return change.get('status')
+    return 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
+
+
 def group_milestones(root, nodes):
     playbooks = {key: [] for key, node in nodes.items() if node.get('kind') == 'playbook'}
     milestones = {key for key in nodes if key not in playbooks}
@@ -280,7 +290,8 @@ def gauge_sections(root, nodes):
 def workflow_cards(root, nodes):
     playbooks, ungrouped = group_milestones(root, nodes)
     dot_colors = {'accepted': '#239947', 'accepted with exceptions': '#239947', 'validated': '#239947',
-                  'needs review': '#c76c46', 'first run': '#32f06b', 'in progress': '#32f06b',
+                  'needs review': '#f2ce54', 'impacted': '#ef964b', 'new info': '#72c8e9',
+                  'first run': '#32f06b', 'in progress': '#32f06b',
                   'rejected': '#ea7078', 'blocked': '#ea7078', 'proposed': '#af9ae7'}
 
     bar_states = {'not run': ' not-run', 'first run': ' first-run', 'in progress': ' in-progress'}
@@ -289,7 +300,7 @@ def workflow_cards(root, nodes):
         rows = []
         for key in keys:
             node = nodes[key]
-            status = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
+            status = display_state(node)
             normalized = status.lower().replace('-', ' ')
             color = dot_colors.get(normalized, '#8a98ab')
             style = bar_states.get(normalized, '')
@@ -307,9 +318,9 @@ def workflow_cards(root, nodes):
              f'<strong>WORKFLOW</strong>{counts}</button></li>']
     for key, children in playbooks.items():
         node = nodes[key]
-        review = acceptance_under_review(node)
-        status = 'Needs Review' if review else workflow_state(node)
-        badge_class = 'badge review' if review else 'badge'
+        status = display_state(node)
+        badge_class = 'badge' + {'Needs Review': ' review', 'Impacted': ' impacted',
+                                 'New Info': ' new-info'}.get(status, '')
         style = bar_states.get(status.lower().replace('-', ' '), '')
         cards.append(f'<li><div class="playbook-card{style}"><button class="step" data-page="node-{escape(key)}">'
                      f'<strong>{escape(node.get("name"))}</strong></button>'
@@ -321,13 +332,12 @@ def workflow_cards(root, nodes):
 
 def progress_donut(root, nodes):
     track = '#314468'
-    active = (track, '#32f06b', '#374252', '#63756c')
+    active = (track, '#32f06b')
     colors = {
         'first run': active,
         'in progress': active,
-        'needs review': ('#58605e', '#e8bd61', '#505860', '#716b60'),
-        'validated': ('#32f06b', '#32f06b', '#63756c', '#63756c'),
-        'accepted': ('#239947', '#239947', '#4a6458', '#4a6458'),
+        'validated': ('#32f06b', '#32f06b'),
+        'accepted': ('#239947', '#239947'),
     }
     if not nodes:
         return '<p>No playbooks or milestones recorded.</p>'
@@ -337,27 +347,28 @@ def progress_donut(root, nodes):
     state_colors = {}
     legend_order = dict.fromkeys(key for key, _ in sections)
     legend_indexes = {key: index for index, key in enumerate(legend_order)}
-    ghost = False
     for key in legend_order:
         node = nodes[key]
-        state = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
+        state = display_state(node)
         normalized = state.lower().replace('-', ' ')
         color_key = 'accepted' if normalized == 'accepted with exceptions' else normalized
-        rim, band, muted_rim, muted_band = colors.get(color_key, (track,) * 4)
-        if ghost:
-            rim = muted_rim
-            if not (node.get('kind') == 'playbook' and normalized in ('first run', 'in progress')):
-                band = muted_band
+        rim, band = colors.get(color_key, (track, track))
+        status_rims = {'needs review': '#92865c', 'impacted': '#99765c', 'new info': '#63838f'}
+        if normalized in status_rims:
+            prior = workflow_state(node).lower().replace('-', ' ')
+            prior = 'accepted' if prior == 'accepted with exceptions' else prior
+            _, band = colors.get(prior, (track, track))
+            rim = status_rims[normalized]
         state_colors[key] = (rim, band)
-        badge = escape(state) + (' · Prerequisite pending' if ghost else '')
+        badge = escape(state)
+        if state != workflow_state(node):
+            badge += ' · Previously ' + escape(workflow_state(node))
         name = escape(node.get('name'))
         prefix = 'Milestone: ' if node.get('kind') == 'milestone' else ''
         segments.append(
             f'<li><button class="progress-segment" data-page="node-{escape(key)}" data-tooltip="{prefix}{name} · {badge}">'
             f'<span class="progress-swatch" style="--progress-color:{band}" aria-hidden="true"></span>'
             f'<strong>{name}</strong><small>{badge}</small></button></li>')
-        if normalized in ('not run', 'first run', 'in progress', 'needs review'):
-            ghost = True
 
     rims = []
     bands = []
@@ -376,7 +387,9 @@ def progress_donut(root, nodes):
     for stops in (rims, bands):
         stops.append('transparent 340deg 360deg')
 
-    note = '<p class="progress-note">Muted segments follow a prerequisite that has yet to finish.</p>' if ghost else ''
+    note = ('<p class="progress-note">Muted outer strips show review or change status. '
+            'Center strips retain recorded progress.</p>'
+            if any(display_state(n) in ('Needs Review', 'Impacted', 'New Info') for n in nodes.values()) else '')
     regions = escape(json.dumps(hit_regions), quote=True)
     return (
         f'<div class="progress-layout"><div class="progress-donut" aria-hidden="true" data-segments="{regions}">'
@@ -471,15 +484,18 @@ def render(root, charter=None, playbooks=None, charter_error=None):
         name = escape(n.get("name"))
         kind = escape(n.get("kind"))
         review = reasons(n)
+        change = n.find(NS + 'change')
         navigation.append(f'<button class="toc" data-page="{target}">{name}</button>')
         caption = state(n)
         basis = n.find(NS + "state")
         if basis is not None:
             caption += " · " + escape(basis.get("basis", "unknown"))
-        if review:
-            caption = "Needs Review · previously " + caption
+        if display_state(n) != workflow_state(n):
+            caption = escape(display_state(n)) + " · previously " + caption
         labels = [escape(t.text) for t in n.findall(NS + "label") if t.text]
         detail = [n.findtext(NS + "summary"), *review]
+        if change is not None:
+            detail.append(change.get('reason'))
         if n.get('version'):
             detail.append('Playbook version ' + n.get('version'))
         for evidence in n.findall(NS+'evidence'):

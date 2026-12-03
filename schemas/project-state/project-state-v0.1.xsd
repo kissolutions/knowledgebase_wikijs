@@ -108,6 +108,20 @@
     <xs:sequence>
       <xs:element name="summary" type="xs:string" minOccurs="0"/>
       <xs:element name="state" type="ps:State" minOccurs="0"/>
+      <xs:element name="change" minOccurs="0">
+        <xs:complexType>
+          <xs:attribute name="status" use="required">
+            <xs:simpleType><xs:restriction base="xs:string">
+              <xs:enumeration value="New Info"/>
+              <xs:enumeration value="Impacted"/>
+            </xs:restriction></xs:simpleType>
+          </xs:attribute>
+          <xs:attribute name="reason" type="xs:string" use="required"/>
+          <xs:attribute name="source-ref" type="xs:IDREF"/>
+          <xs:attribute name="by" type="xs:string"/>
+          <xs:attribute name="as-of" type="xs:dateTime"/>
+        </xs:complexType>
+      </xs:element>
       <xs:element name="label" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
       <xs:element name="evidence" type="ps:Evidence" minOccurs="0" maxOccurs="unbounded"/>
       <xs:element name="acceptance-ref" minOccurs="0" maxOccurs="unbounded">
