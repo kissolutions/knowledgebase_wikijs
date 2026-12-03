@@ -38,7 +38,7 @@ The current dashboard displays project identity, charter, template version compa
 
 ## Storyboard
 
-The [controls storyboard](../../examples/project-state/project-dashboard.html) demonstrates review flags, ghosted downstream progress, accepted milestones and a validated sample playbook. Its project records and Design Coordination playbook are synthetic. Start real projects from the blank template and their adopted domain playbooks.
+The [controls storyboard](../../examples/project-state/project-dashboard.html) demonstrates review flags, scoped impact markings, accepted milestones and an independent validated sample playbook. Its project records and Design Coordination playbook are synthetic. Start real projects from the blank template and their adopted domain playbooks.
 
 Keep client data and generated project dashboards in approved project storage.
 
