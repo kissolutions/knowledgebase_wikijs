@@ -194,7 +194,7 @@ def workflow_state(node):
 
 
 def gauge_sections(root, nodes):
-    """Assign angular widths in counterclockwise reading order."""
+    """Assign angular widths in clockwise reading order."""
     sweep = 340
     playbooks = {key: [] for key, node in nodes.items() if node.get('kind') == 'playbook'}
     milestones = [key for key in nodes if key not in playbooks]
@@ -267,9 +267,8 @@ def progress_donut(root, nodes):
     bands = []
     hit_regions = []
     start = 0
-    # CSS conic gradients advance clockwise. Reverse the reading order and
-    # rotate to 190° so the 20° opening is centered on the bottom.
-    for key, width in reversed(sections):
+    # Start 10° left of bottom and sweep clockwise to 10° right of bottom.
+    for key, width in sections:
         end = start + width
         gap = min(1.5, width / 8) if start else 0
         hit_regions.append({'start': start + gap, 'end': min(end, 340), 'legend': legend_indexes[key]})
@@ -287,7 +286,7 @@ def progress_donut(root, nodes):
         f'<div class="progress-layout"><div class="progress-donut" aria-hidden="true" data-segments="{regions}">'
         f'<span class="progress-rim" style="background:conic-gradient(from 190deg, {",".join(rims)})"></span>'
         f'<span class="progress-band" style="background:conic-gradient(from 190deg, {",".join(bands)})"></span>'
-        f'</div><div class="gauge-tooltip" aria-hidden="true" hidden></div><ol class="progress-key" aria-label="Workflow progress, counterclockwise from the lower right">'
+        f'</div><div class="gauge-tooltip" aria-hidden="true" hidden></div><ol class="progress-key" aria-label="Workflow progress, clockwise from the lower left">'
         f'{"".join(segments)}</ol></div>{note}')
 
 
