@@ -50,8 +50,20 @@ main{overflow:auto;width:100%;flex:1;margin:0 auto;min-height:0}.step.active{out
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;overflow:auto}.panel h2{margin:0 0 12px;font-size:20px}
 table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:top;padding:8px;border-bottom:1px solid #41597c;font-size:14px}th{color:#cfe2fb}
 .charter td{white-space:pre-wrap}.charter th{width:32%}.section-row{background:#162942}
-.chart{display:inline-grid;place-items:center;width:90px;height:90px;border-radius:50%;margin-right:16px;vertical-align:middle;color:white}
-.chart b{display:grid;place-items:center;background:#203556;width:68px;height:68px;border-radius:50%}
+.progress-strip{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.progress-strip li{flex:1 1 9rem;min-width:0}
+.progress-segment{display:grid;gap:3px;width:100%;background:transparent;border:0;padding:3px;text-align:left}
+.progress-segment:hover,.progress-segment.active{background:#2a4370}
+.progress-segment strong{font-size:14px;overflow-wrap:anywhere}
+.progress-segment small{color:#d3dfee;letter-spacing:0;text-transform:none}
+.progress-bar{height:22px;border-radius:4px;background:#314468;border:1px solid #6c82a3}
+.first-run .progress-bar{background:#41726a}
+.in-progress .progress-bar{background:linear-gradient(#314468 28%,#32f06b 28% 72%,#314468 72%)}
+.needs-review .progress-bar{background:linear-gradient(#58605e 28%,#e8bd61 28% 72%,#58605e 72%)}
+.validated .progress-bar{background:#32f06b}
+.accepted .progress-bar{background:#239947}
+.progress-segment.ghost .progress-bar{filter:saturate(.12);opacity:.58}
+.progress-note{margin-top:12px;font-size:14px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.pinned{max-height:32dvh}}
 [hidden]{display:none!important}
 .play-detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:18px}
@@ -128,6 +140,40 @@ def charter_table(path):
     return '<table class="charter">' + ''.join(body) + '</table>'
 
 
+def acceptance_under_review(node):
+    return any(ref.get('review-needed') in ('true', '1')
+               for ref in node.findall(NS + 'acceptance-ref'))
+
+
+def workflow_state(node):
+    state = (node.findtext(NS + 'state') or 'Unknown').strip() or 'Unknown'
+    return 'In Progress' if state.lower() == 'running' else state
+
+
+def progress_strip(nodes):
+    styles = {'first run': 'first-run', 'in progress': 'in-progress',
+              'needs review': 'needs-review', 'validated': 'validated',
+              'accepted': 'accepted', 'accepted with exceptions': 'accepted'}
+    segments = []
+    ghost = False
+    for key, node in nodes.items():
+        state = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
+        normalized = state.lower().replace('-', ' ')
+        style = styles.get(normalized, '')
+        muted = ' ghost' if ghost else ''
+        badge = escape(state) + (' · Prerequisite pending' if ghost else '')
+        segments.append(
+            f'<li><button class="progress-segment {style}{muted}" data-page="node-{escape(key)}">'
+            f'<span class="progress-bar" aria-hidden="true"></span>'
+            f'<strong>{escape(node.get("name"))}</strong><small>{badge}</small></button></li>')
+        if normalized in ('not run', 'first run', 'in progress'):
+            ghost = True
+    if not segments:
+        return '<p>No playbooks or milestones recorded.</p>'
+    note = '<p class="progress-note">Muted segments follow a prerequisite that has yet to finish.</p>' if ghost else ''
+    return '<ol class="progress-strip" aria-label="Workflow progress">' + ''.join(segments) + '</ol>' + note
+
+
 def framework(root, nodes):
     rows = []
     for dep in root.findall(f'{NS}header/{NS}dependencies/*'):
@@ -145,32 +191,10 @@ def framework(root, nodes):
         counts.update(x.get('kind').lower() for x in attention.findall(NS+'item') if x.get('open') in ('true','1'))
     tallies = ''.join(f'<p><strong>{counts[k] if attention is not None else "—"}</strong> {escape(k.upper() if k=="rfi" else k.title())}</p>'
                       for k in dict.fromkeys(['issue','rfi','punch',*counts]))
-    decisions = {x.get('id'): x.get('status','').lower() for x in root.findall(f'{NS}acceptances/{NS}acceptance')}
-    groups = []
-    stopped = False
-    for n in nodes.values():
-        state = (n.findtext(NS+'state') or 'unknown').strip().lower().replace('-', ' ')
-        if state == 'not run':
-            stopped = True
-        if n.get('kind') == 'playbook' or not groups:
-            groups.append([n.get('name') if n.get('kind') == 'playbook' else 'Milestones',0,0])
-        if n.get('kind') == 'milestone':
-            groups[-1][2] += 1
-            refs = n.findall(NS+'acceptance-ref')
-            accepted = any(decisions.get(r.get('ref')) in ('accepted','accepted-with-exceptions') for r in refs)
-            needs_review = any(r.get('review-needed') in ('true','1') for r in refs)
-            if accepted and not needs_review and not stopped:
-                groups[-1][1] += 1
-    done = sum(g[1] for g in groups)
-    total = sum(g[2] for g in groups)
-    pct = round(100*done/total) if total else 0
-    breakdown = ''.join(f'<p>{escape(name)} · {a}/{b} milestones</p>' for name,a,b in groups)
     return f"""<div class="grid"><div class="panel"><h2>Framework templates</h2><table>
 <thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div><div class="panel"><h2>Open items recorded</h2>{tallies}</div>
-<div class="panel"><h2>Milestone progress</h2><div class="chart" style="background:conic-gradient(#42c9b2 {pct}%,#465879 0)"><b>{str(pct)+"%" if total else "—"}</b></div>
-<span>{done} of {total} milestones accepted toward progress</span>{breakdown}
-<p>Current acceptances count up to the first Not Run step. Items awaiting acceptance review carry no completion credit.</p></div></div>"""
+<div class="panel"><h2>Workflow progress</h2>{progress_strip(nodes)}</div></div>"""
 
 
 def playbook_detail(definition, steps, records):
@@ -212,7 +236,7 @@ def render(root, charter=None, playbooks=None):
              if n.get("kind") in ("playbook", "milestone")}
 
     def state(n):
-        return escape(n.findtext(NS + "state") or "Unknown")
+        return escape(workflow_state(n))
 
     def reasons(n):
         return [r.get("review-reason") or "Acceptance requires review."

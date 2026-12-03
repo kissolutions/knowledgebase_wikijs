@@ -70,8 +70,7 @@ Use the following states for new workflow entries. Project labels such as Tool W
 |---|---|---|
 | Not Run | Playbook, milestone | Work has yet to start. |
 | First Run | Playbook, milestone | An initial pass has produced an output. |
-| Running | Playbook | An execution is underway now. |
-| In Progress | Playbook | Work is continuing between runs. |
+| In Progress | Playbook | Work is actively underway, during or between runs. |
 | Needs Review | Playbook, milestone | Results or a prior decision need attention. |
 | Validated | Playbook | Applicable checks passed for the stated scope and revision. |
 | Accepted | Playbook, milestone | A human accepted the stated scope and revision. Record any exceptions with the decision. |
@@ -79,6 +78,8 @@ Use the following states for new workflow entries. Project labels such as Tool W
 | Proposed | Milestone | The proposed checkpoint or milestone outcome awaits disposition. |
 
 These states describe the available evidence. Projects may revisit a state or skip intermediate states as work progresses. A validation result and an acceptance each retain their independent evidence.
+
+The dashboard progress strip follows the workflow order. The first Not Run, First Run or In Progress entry mutes the color of later entries. The strip and detail views continue to show their recorded states and scoped decisions. A pending acceptance review appears as Needs Review. The strip uses a blank track for Not Run, a muted solid fill for First Run, a bright green center band for In Progress, an amber center band with muted edges for Needs Review, bright green throughout for Validated, and a darker full green for Accepted. Legacy Running entries display as In Progress.
 
 The dashboard can display an ordered playbook outline tied to the exact pinned definition. Step descriptions and expected outputs summarize that definition. Show project evidence at the level where it was recorded. The storyboard’s outlines use the synthetic example’s pinned controls definitions.
 
