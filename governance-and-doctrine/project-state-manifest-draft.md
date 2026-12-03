@@ -141,7 +141,7 @@ Clicking a validation or attention badge gives the AI agent the human-readable n
 
 The XML is illustrative throughout. Referenced project files, people, results and approvals are fictional and are not supplied as real evidence.
 
-The storyboard shows Source and Scope Intake at First Run. The other playbook and all milestones are Not Run. The configured checks have no results yet, and the open-item list is empty. The charter, source inventory, playbook outlines and framework versions describe the starting project setup.
+The storyboard shows Source and Scope Intake as Accepted. The other playbook and all milestones are Not Run. The configured checks have no results yet, and the open-item list is empty. The charter, source inventory, playbook outlines and framework versions describe the starting project setup.
 
 PER scope/WP dashboards can be opened through evidence references in this draft. A full structured export of their progress columns and relationships is a subsequent extension once the card behavior is reviewed.
 

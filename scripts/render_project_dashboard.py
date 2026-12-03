@@ -141,7 +141,7 @@ document.querySelectorAll('.progress-layout').forEach(layout => {
     tooltip.hidden = !next;
     if (!next) return;
 
-    tooltip.textContent = next.querySelector('strong').textContent + ' · ' + next.querySelector('small').textContent;
+    tooltip.textContent = next.dataset.tooltip;
     tooltip.style.left = Math.max(8, Math.min(event.clientX + 12, innerWidth - tooltip.offsetWidth - 8)) + 'px';
     const below = event.clientY + 12;
     tooltip.style.top = (below + tooltip.offsetHeight < innerHeight - 8
@@ -274,7 +274,7 @@ def workflow_cards(root, nodes):
             color = dot_colors.get(normalized, '#8a98ab')
             style = bar_states.get(normalized, '')
             name = escape(node.get('name'))
-            label = f'{name} · {escape(status)}'
+            label = f'Milestone: {name} · {escape(status)}'
             rows.append(f'<li><button class="milestone-row{style}" data-page="node-{escape(key)}" '
                         f'aria-label="{label}" title="{label}">'
                         f'<span class="milestone-dot" style="--dot:{color}" aria-hidden="true"></span>{name}</button></li>')
@@ -323,10 +323,12 @@ def progress_donut(root, nodes):
             rim, band = muted_rim, muted_band
         state_colors[key] = (rim, band)
         badge = escape(state) + (' · Prerequisite pending' if ghost else '')
+        name = escape(node.get('name'))
+        prefix = 'Milestone: ' if node.get('kind') == 'milestone' else ''
         segments.append(
-            f'<li><button class="progress-segment" data-page="node-{escape(key)}">'
+            f'<li><button class="progress-segment" data-page="node-{escape(key)}" data-tooltip="{prefix}{name} · {badge}">'
             f'<span class="progress-swatch" style="--progress-color:{band}" aria-hidden="true"></span>'
-            f'<strong>{escape(node.get("name"))}</strong><small>{badge}</small></button></li>')
+            f'<strong>{name}</strong><small>{badge}</small></button></li>')
         if normalized in ('not run', 'first run', 'in progress'):
             ghost = True
 
