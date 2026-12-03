@@ -79,10 +79,10 @@
       <state basis="declared">Accepted</state>
     </node>
     <node id="inventory-review" name="Engineering Inventory" kind="milestone">
-      <state basis="declared">Not Run</state>
+      <state basis="declared">Accepted</state>
     </node>
     <node id="architecture-review" name="Architecture and Detailed Design" kind="milestone">
-      <state basis="declared">Not Run</state>
+      <state basis="declared">Accepted</state>
     </node>
     <node id="demo-coordination" name="Design Coordination (Demo)" kind="playbook" version="0.1"
           definition="storyboard:design-coordination">
