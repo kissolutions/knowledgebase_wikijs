@@ -1,5 +1,7 @@
 """Render a standalone project header and workflow from a KIS v0.1 manifest."""
 import argparse
+import csv
+from collections import Counter
 from html import escape
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -35,32 +37,126 @@ dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{
 .track li+li:before{content:"↓";display:block;padding-left:20px}.step{gap:2px}.playbook{min-height:112px}}
 """
 
+STYLE += """
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,.pinned{flex:none}.pinned{background:#152640;border-bottom:1px solid var(--border);overflow:auto;max-height:38dvh;padding:10px 4vw}
+.pinned .track{margin:0;padding-bottom:2px}.pinned dl{margin:0;padding:10px;background:transparent}
+main{overflow:auto;width:100%;flex:1;margin:0 auto;min-height:0}.step.active{outline:2px solid var(--accent);outline-offset:-2px}
+.track .step{cursor:pointer;text-align:left}.toc{display:block;margin:4px 0;width:100%;border:0;border-radius:8px;text-align:left;background:none;padding:9px 12px}
+.toc b{color:var(--accent);font-size:13px;margin-right:10px}.toc.active,.toc:hover{background:#34528a;box-shadow:inset 3px 0 var(--accent)}
+.subnav{border-left:1px solid var(--border);margin:4px 0 10px 22px}.subnav button{color:#d3dfee;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;overflow:auto}.panel h2{margin:0 0 12px;font-size:20px}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:top;padding:8px;border-bottom:1px solid #41597c;font-size:14px}th{color:#cfe2fb}
+.charter td{white-space:pre-wrap}.charter th{width:32%}.section-row{background:#162942}
+.chart{display:inline-grid;place-items:center;width:90px;height:90px;border-radius:50%;margin-right:16px;vertical-align:middle;color:white}
+.chart b{display:grid;place-items:center;background:#203556;width:68px;height:68px;border-radius:50%}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.pinned{max-height:32dvh}}
+[hidden]{display:none!important}
+"""
+
 SCRIPT = """
 const drawer = document.querySelector('#drawer');
-const menu = document.querySelector('#menu');
-const buttons = drawer.querySelectorAll('[data-view]');
-function selectView(view) {
-  for (const key of ['flow','info']) document.getElementById(key).hidden = key !== view;
-  for (const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.view === view));
-  drawer.querySelector('nav').hidden = view !== 'flow';
+const main = document.querySelector('main');
+function openPage(id) {
+  for (const page of main.children) page.hidden = page.id !== id;
+  document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+  main.scrollTop = 0;
 }
-menu.onclick = () => drawer.showModal();
+document.querySelector('#menu').onclick = () => drawer.showModal();
 document.querySelector('#close').onclick = () => drawer.close();
-drawer.onclick = event => {
-  if (event.target === drawer && event.clientX >= drawer.getBoundingClientRect().right) drawer.close();
+drawer.onclick = e => {
+  if(e.target === drawer && e.clientX >= drawer.getBoundingClientRect().right) drawer.close();
 };
-for (const button of buttons) button.onclick = () => {
-  selectView(button.dataset.view);
+document.querySelectorAll('[data-view]').forEach(button => button.onclick = () => {
+  document.querySelectorAll('[data-header]').forEach(h => h.hidden = h.dataset.header !== button.dataset.view);
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === button));
   drawer.close();
-  window.scrollTo(0,0);
-};
-drawer.querySelector('nav').onclick = event => {
-  if (event.target.closest('a')) drawer.close();
-};
+});
+document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => {
+  openPage(button.dataset.page);
+  if(drawer.open) drawer.close();
+  main.focus({preventScroll:true});
+});
 """
 
 
-def render(root):
+def charter_table(path):
+    if not path:
+        return '<p>OIL Charter has not been supplied.</p>'
+    if path.suffix.lower() == '.csv':
+        with path.open(encoding='utf-8-sig', newline='') as stream:
+            rows = list(csv.reader(stream))
+    else:
+        from openpyxl import load_workbook
+        book = load_workbook(path, read_only=True, data_only=True)
+        try:
+            sheet = next((s for s in book if s.title.strip().upper() == 'CHARTER'), None)
+            if sheet is None:
+                raise ValueError('OIL workbook has no CHARTER tab')
+            rows = list(sheet.values)
+        finally:
+            book.close()
+    body = []
+    sections = {'PROJECT CHARTER', 'CONTACTS', 'CODE ANALYSIS', 'PROJECT SCOPE', 'OTHER STUFF'}
+    for row in rows:
+        cells = [str(v).strip() if v is not None else '' for v in row]
+        if not any(cells):
+            continue
+        label, *values = cells
+        if label.upper() in sections and not any(values):
+            body.append(f'<tr class="section-row"><th colspan="2">{escape(label)}</th></tr>')
+        else:
+            content = '<br>'.join(escape(v) for v in values if v) or '—'
+            body.append(f'<tr><th>{escape(label)}</th><td>{content}</td></tr>')
+    return '<table class="charter">' + ''.join(body) + '</table>'
+
+
+def framework(root, nodes):
+    rows = []
+    for dep in root.findall(f'{NS}header/{NS}dependencies/*'):
+        for tpl in dep.findall(f'{NS}templates/{NS}template'):
+            versions = []
+            for tag in ['starting', 'in-use', 'last-reconciled', 'domain-version']:
+                obs = tpl.find(NS + tag)
+                value = (obs.get('version') or (obs.get('commit') or '')[:8]) if obs is not None else ''
+                versions.append('<td>' + escape(value or '—') + '</td>')
+            rows.append('<tr><td>' + escape(tpl.get('name')) + '<br><small>' + escape(dep.get('name'))
+                        + '</small></td>' + ''.join(versions) + '<td><button disabled>Open</button></td></tr>')
+    attention = root.find(NS + 'attention')
+    counts = Counter()
+    if attention is not None:
+        counts.update(x.get('kind').lower() for x in attention.findall(NS+'item') if x.get('open') in ('true','1'))
+    tallies = ''.join(f'<p><strong>{counts[k] if attention is not None else "—"}</strong> {escape(k.upper() if k=="rfi" else k.title())}</p>'
+                      for k in dict.fromkeys(['issue','rfi','punch',*counts]))
+    decisions = {x.get('id'): x.get('status','').lower() for x in root.findall(f'{NS}acceptances/{NS}acceptance')}
+    groups = []
+    stopped = False
+    for n in nodes.values():
+        state = (n.findtext(NS+'state') or 'unknown').strip().lower().replace('-', ' ')
+        if state == 'not run':
+            stopped = True
+        if n.get('kind') == 'playbook' or not groups:
+            groups.append([n.get('name') if n.get('kind') == 'playbook' else 'Milestones',0,0])
+        if n.get('kind') == 'milestone':
+            groups[-1][2] += 1
+            refs = n.findall(NS+'acceptance-ref')
+            accepted = any(decisions.get(r.get('ref')) in ('accepted','accepted-with-exceptions') for r in refs)
+            needs_review = any(r.get('review-needed') in ('true','1') for r in refs)
+            if accepted and not needs_review and not stopped:
+                groups[-1][1] += 1
+    done = sum(g[1] for g in groups)
+    total = sum(g[2] for g in groups)
+    pct = round(100*done/total) if total else 0
+    breakdown = ''.join(f'<p>{escape(name)} · {a}/{b} milestones</p>' for name,a,b in groups)
+    return f"""<div class="grid"><div class="panel"><h2>Framework templates</h2><table>
+<thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div><div class="panel"><h2>Open items recorded</h2>{tallies}</div>
+<div class="panel"><h2>Milestone progress</h2><div class="chart" style="background:conic-gradient(#42c9b2 {pct}%,#465879 0)"><b>{str(pct)+"%" if total else "—"}</b></div>
+<span>{done} of {total} milestones accepted toward progress</span>{breakdown}
+<p>Current acceptances count up to the first Not Run step. Items awaiting acceptance review carry no completion credit.</p></div></div>"""
+
+
+def render(root, charter=None):
     if root.tag != NS + "project-state" or root.get("schema-version") != "0.1":
         raise ValueError("Expected a KIS v0.1 project-state manifest")
     project = root.find(f"{NS}header/{NS}project")
@@ -95,9 +191,9 @@ def render(root):
         review = reasons(n)
         badge = '<span class="badge review">Needs review</span>' if review else (
             f'<span class="badge">{state(n)}</span>')
-        steps.append(f'<li><a class="step {kind}" href="#{target}"><small>{kind}</small>'
-                     f'<strong>{name}</strong>{badge}</a></li>')
-        navigation.append(f'<a href="#{target}">{name}</a>')
+        steps.append(f'<li><button class="step {kind}" data-page="{target}"><small>{kind}</small>'
+                     f'<strong>{name}</strong>{badge}</button></li>')
+        navigation.append(f'<button class="toc" data-page="{target}">{name}</button>')
         caption = state(n)
         basis = n.find(NS + "state")
         if basis is not None:
@@ -106,7 +202,18 @@ def render(root):
             caption = "Needs review · previously " + caption
         labels = [escape(t.text) for t in n.findall(NS + "label") if t.text]
         detail = [n.findtext(NS + "summary"), *review]
-        notes.append(f'<article id="{target}" tabindex="-1"><small>{kind}</small><h3>{name}</h3>'
+        if n.get('version'):
+            detail.append('Playbook version ' + n.get('version'))
+        for evidence in n.findall(NS+'evidence'):
+            detail.append('Evidence · ' + ' · '.join(filter(None, (evidence.get('source-ref'),
+                                          evidence.get('record'), evidence.get('revision')))))
+        for link in root.findall(f'{NS}validations/{NS}link'):
+            if link.get('to') == key:
+                for check in root.findall(f'{NS}validations/{NS}validation'):
+                    if check.get('id') == link.get('from'):
+                        detail.append(check.get('name') + ' · ' + check.get('result')
+                                      + (' · Needs review' if check.get('review-needed') in ('true','1') else ''))
+        notes.append(f'<article id="{target}" hidden><small>{kind}</small><h3>{name}</h3>'
                      f'<p>{" · ".join([caption, *labels])}</p>'
                      + "".join(f"<p>{escape(line)}</p>" for line in detail if line) + "</article>")
     title = escape(project.get("name"))
@@ -120,12 +227,13 @@ def render(root):
 <button data-view="info" aria-pressed="false">Project info</button>
 <button data-view="flow" aria-pressed="true">Playbook workflow</button></div>
 <button id="close" aria-label="Close navigation">Close ×</button>
-<nav aria-label="Workflow entries">{''.join(navigation)}</nav></dialog>
-<main><section id="info" hidden><small>Project info</small><h1>{title}</h1>
-<p>{escape(project.get('description',''))}</p><dl>{fields}</dl></section>
-<section id="flow"><h1>Playbook workflow</h1>
-<ol class="track" aria-label="Workflow in playbook order">{''.join(steps)}</ol>
-{''.join(notes) or 'No playbooks or milestones recorded.'}</section></main>
+<nav aria-label="Table of contents"><button class="toc" data-page="charter"><b>1</b>Project info</button>
+<button class="toc active" data-page="framework"><b>2</b>Framework</button>
+<div class="subnav">{''.join(navigation)}</div></nav></dialog>
+<div class="pinned"><div data-header="info" hidden><strong>{title}</strong><dl>{fields}</dl></div>
+<div data-header="flow"><ol class="track" aria-label="Playbook workflow">{''.join(steps)}</ol></div></div>
+<main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_table(charter)}</section>
+<section id="framework"><h1>Framework</h1>{framework(root,nodes)}</section>{''.join(notes)}</main>
 <script>{SCRIPT}</script></html>"""
 
 
@@ -133,5 +241,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--oil", type=Path, help="OIL workbook or exported Charter CSV")
     args = parser.parse_args()
-    args.output.write_text(render(ET.parse(args.manifest).getroot()), encoding="utf-8")
+    args.output.write_text(render(ET.parse(args.manifest).getroot(), args.oil), encoding="utf-8")
