@@ -55,7 +55,10 @@ background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:1
 .milestone-dot{width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none;align-self:center}
 small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
 .badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
-.review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
+.badge.review{background:#f2ce54;color:#29230e}
+.badge.impacted{background:#ef964b;color:#2f1d0e}
+.badge.new-info{background:#72c8e9;color:#122c38}
+article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
 dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,95vw);height:100dvh;max-height:none;
 background:#0f1b31;color:white;border:0;border-right:1px solid var(--border);padding:22px 14px}
 dialog::backdrop{background:#050b16ab}#close{margin:0 0 14px}
@@ -181,7 +184,7 @@ document.querySelectorAll('[data-page]').forEach(button => button.onclick = () =
 
 def charter_table(path):
     if not path:
-        return '<p>OIL Charter has not been supplied.</p>'
+        return '<p>Engineering Data Register (EDR) Charter has not been supplied.</p>'
     if path.suffix.lower() == '.csv':
         with path.open(encoding='utf-8-sig', newline='') as stream:
             rows = list(csv.reader(stream))
@@ -210,6 +213,22 @@ def charter_table(path):
     return '<table class="charter">' + ''.join(body) + '</table>'
 
 
+def manifest_charter(root, project_root):
+    """Resolve the registered charter workbook or CSV in the project workspace."""
+    project = root.find(f'{NS}header/{NS}project')
+    reference = project.get('charter-source-ref')
+    if not reference:
+        return None
+    matches = [source for source in root.findall(f'{NS}sources/{NS}file')
+               if source.get('id') == reference]
+    if len(matches) != 1:
+        raise ValueError('Charter source reference must identify one registered file')
+    location = matches[0].get('location', '')
+    if not location or '://' in location:
+        raise ValueError('Charter source needs a local project file location')
+    return project_root / location
+
+
 def acceptance_under_review(node):
     return any(ref.get('review-needed') in ('true', '1')
                for ref in node.findall(NS + 'acceptance-ref'))
@@ -218,6 +237,13 @@ def acceptance_under_review(node):
 def workflow_state(node):
     state = (node.findtext(NS + 'state') or 'Unknown').strip() or 'Unknown'
     return 'In Progress' if state.lower() == 'running' else state
+
+
+def display_state(node):
+    change = node.find(NS + 'change')
+    if change is not None:
+        return change.get('status')
+    return 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
 
 
 def group_milestones(root, nodes):
@@ -264,7 +290,8 @@ def gauge_sections(root, nodes):
 def workflow_cards(root, nodes):
     playbooks, ungrouped = group_milestones(root, nodes)
     dot_colors = {'accepted': '#239947', 'accepted with exceptions': '#239947', 'validated': '#239947',
-                  'needs review': '#c76c46', 'first run': '#32f06b', 'in progress': '#32f06b',
+                  'needs review': '#f2ce54', 'impacted': '#ef964b', 'new info': '#72c8e9',
+                  'first run': '#32f06b', 'in progress': '#32f06b',
                   'rejected': '#ea7078', 'blocked': '#ea7078', 'proposed': '#af9ae7'}
 
     bar_states = {'not run': ' not-run', 'first run': ' first-run', 'in progress': ' in-progress'}
@@ -273,7 +300,7 @@ def workflow_cards(root, nodes):
         rows = []
         for key in keys:
             node = nodes[key]
-            status = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
+            status = display_state(node)
             normalized = status.lower().replace('-', ' ')
             color = dot_colors.get(normalized, '#8a98ab')
             style = bar_states.get(normalized, '')
@@ -291,9 +318,9 @@ def workflow_cards(root, nodes):
              f'<strong>WORKFLOW</strong>{counts}</button></li>']
     for key, children in playbooks.items():
         node = nodes[key]
-        review = acceptance_under_review(node)
-        status = 'Needs Review' if review else workflow_state(node)
-        badge_class = 'badge review' if review else 'badge'
+        status = display_state(node)
+        badge_class = 'badge' + {'Needs Review': ' review', 'Impacted': ' impacted',
+                                 'New Info': ' new-info'}.get(status, '')
         style = bar_states.get(status.lower().replace('-', ' '), '')
         cards.append(f'<li><div class="playbook-card{style}"><button class="step" data-page="node-{escape(key)}">'
                      f'<strong>{escape(node.get("name"))}</strong></button>'
@@ -305,13 +332,12 @@ def workflow_cards(root, nodes):
 
 def progress_donut(root, nodes):
     track = '#314468'
-    active = (track, '#32f06b', '#374252', '#63756c')
+    active = (track, '#32f06b')
     colors = {
         'first run': active,
         'in progress': active,
-        'needs review': ('#58605e', '#e8bd61', '#505860', '#716b60'),
-        'validated': ('#32f06b', '#32f06b', '#63756c', '#63756c'),
-        'accepted': ('#239947', '#239947', '#4a6458', '#4a6458'),
+        'validated': ('#32f06b', '#32f06b'),
+        'accepted': ('#239947', '#239947'),
     }
     if not nodes:
         return '<p>No playbooks or milestones recorded.</p>'
@@ -321,27 +347,29 @@ def progress_donut(root, nodes):
     state_colors = {}
     legend_order = dict.fromkeys(key for key, _ in sections)
     legend_indexes = {key: index for index, key in enumerate(legend_order)}
-    ghost = False
     for key in legend_order:
         node = nodes[key]
-        state = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
+        state = display_state(node)
         normalized = state.lower().replace('-', ' ')
         color_key = 'accepted' if normalized == 'accepted with exceptions' else normalized
-        rim, band, muted_rim, muted_band = colors.get(color_key, (track,) * 4)
-        if ghost:
-            rim = muted_rim
-            if not (node.get('kind') == 'playbook' and normalized in ('first run', 'in progress')):
-                band = muted_band
+        rim, band = colors.get(color_key, (track, track))
+        # Blend 70% status color with 30% light neutral for a bright translucent tint.
+        status_rims = {'needs review': '#f1d984', 'impacted': '#eeb17e', 'new info': '#97d4ed'}
+        if normalized in status_rims:
+            prior = workflow_state(node).lower().replace('-', ' ')
+            prior = 'accepted' if prior == 'accepted with exceptions' else prior
+            _, band = colors.get(prior, (track, track))
+            rim = status_rims[normalized]
         state_colors[key] = (rim, band)
-        badge = escape(state) + (' · Prerequisite pending' if ghost else '')
+        badge = escape(state)
+        if state != workflow_state(node):
+            badge += ' · Previously ' + escape(workflow_state(node))
         name = escape(node.get('name'))
         prefix = 'Milestone: ' if node.get('kind') == 'milestone' else ''
         segments.append(
             f'<li><button class="progress-segment" data-page="node-{escape(key)}" data-tooltip="{prefix}{name} · {badge}">'
             f'<span class="progress-swatch" style="--progress-color:{band}" aria-hidden="true"></span>'
             f'<strong>{name}</strong><small>{badge}</small></button></li>')
-        if normalized in ('not run', 'first run', 'in progress', 'needs review'):
-            ghost = True
 
     rims = []
     bands = []
@@ -360,7 +388,9 @@ def progress_donut(root, nodes):
     for stops in (rims, bands):
         stops.append('transparent 340deg 360deg')
 
-    note = '<p class="progress-note">Muted segments follow a prerequisite that has yet to finish.</p>' if ghost else ''
+    note = ('<p class="progress-note">Muted outer strips show review or change status. '
+            'Center strips retain recorded progress.</p>'
+            if any(display_state(n) in ('Needs Review', 'Impacted', 'New Info') for n in nodes.values()) else '')
     regions = escape(json.dumps(hit_regions), quote=True)
     return (
         f'<div class="progress-layout"><div class="progress-donut" aria-hidden="true" data-segments="{regions}">'
@@ -387,7 +417,15 @@ def framework(root, nodes):
         counts.update(x.get('kind').lower() for x in attention.findall(NS+'item') if x.get('open') in ('true','1'))
     tallies = ''.join(f'<p><strong>{counts[k] if attention is not None else "—"}</strong> {escape(k.upper() if k=="rfi" else k.title())}</p>'
                       for k in dict.fromkeys(['issue','rfi','punch',*counts]))
-    return f"""<div class="grid"><div class="panel"><h2>Framework templates</h2><table>
+    reconciliation = root.find(NS + 'reconciliation')
+    freshness = ''
+    if reconciliation is not None:
+        freshness = ('<div class="panel"><h2>Reconciliation</h2><p>'
+                     + escape(reconciliation.get('status', 'unknown')) + ' · '
+                     + escape(reconciliation.get('checked-at', 'Unknown time')) + '</p>'
+                     + ''.join('<p>' + escape(item.text or '') + '</p>' for item in reconciliation)
+                     + '</div>')
+    return freshness + f"""<div class="grid"><div class="panel"><h2>Framework templates</h2><table>
 <thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div><div class="panel"><h2>Open items recorded</h2>{tallies}</div>
 <div class="panel"><h2>Workflow progress</h2>{progress_donut(root, nodes)}</div></div>"""
@@ -414,7 +452,7 @@ def playbook_detail(definition, steps, records):
             f'<h4>Playbook-level records</h4>{records or "<p>No records linked.</p>"}{source}</aside></div>')
 
 
-def render(root, charter=None, playbooks=None):
+def render(root, charter=None, playbooks=None, charter_error=None):
     if root.tag != NS + "project-state" or root.get("schema-version") != "0.1":
         raise ValueError("Expected a KIS v0.1 project-state manifest")
     project = root.find(f"{NS}header/{NS}project")
@@ -447,15 +485,18 @@ def render(root, charter=None, playbooks=None):
         name = escape(n.get("name"))
         kind = escape(n.get("kind"))
         review = reasons(n)
+        change = n.find(NS + 'change')
         navigation.append(f'<button class="toc" data-page="{target}">{name}</button>')
         caption = state(n)
         basis = n.find(NS + "state")
         if basis is not None:
             caption += " · " + escape(basis.get("basis", "unknown"))
-        if review:
-            caption = "Needs Review · previously " + caption
+        if display_state(n) != workflow_state(n):
+            caption = escape(display_state(n)) + " · previously " + caption
         labels = [escape(t.text) for t in n.findall(NS + "label") if t.text]
         detail = [n.findtext(NS + "summary"), *review]
+        if change is not None:
+            detail.append(change.get('reason'))
         if n.get('version'):
             detail.append('Playbook version ' + n.get('version'))
         for evidence in n.findall(NS+'evidence'):
@@ -474,6 +515,7 @@ def render(root, charter=None, playbooks=None):
         notes.append(f'<article id="{target}" hidden><small>{kind}</small><h3>{name}</h3>'
                      f'<p>{" · ".join([caption, *labels])}</p>{records}</article>')
     title = escape(project.get("name"))
+    charter_html = ('<p>' + escape(charter_error) + '</p>') if charter_error else charter_table(charter)
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Project dashboard</title><style>{STYLE}</style>
@@ -488,7 +530,7 @@ def render(root, charter=None, playbooks=None):
 <section class="pinned" id="workflow" aria-labelledby="playbook-bar-label">
 <h2 class="bar-label" id="playbook-bar-label">Playbook Bar</h2>
 {workflow_cards(root, nodes)}</section>
-<main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_table(charter)}</section>
+<main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_html}</section>
 <section id="framework"><h1>Framework</h1>{framework(root,nodes)}</section>{''.join(notes)}</main>
 <script>{SCRIPT}</script></html>"""
 
@@ -497,8 +539,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--oil", type=Path, help="OIL workbook or exported Charter CSV")
+    parser.add_argument("--project-root", type=Path, help="Root for registered source paths; defaults to manifest directory")
+    parser.add_argument("--edr", "--oil", dest="edr", type=Path, help="EDR workbook or exported Charter CSV (legacy --oil supported)")
     parser.add_argument("--playbooks", type=Path, help="Step summaries keyed by pinned playbook URL")
     args = parser.parse_args()
     playbooks = json.loads(args.playbooks.read_text(encoding="utf-8")) if args.playbooks else None
-    args.output.write_text(render(ET.parse(args.manifest).getroot(), args.oil, playbooks), encoding="utf-8")
+    root = ET.parse(args.manifest).getroot()
+    charter = args.edr or manifest_charter(root, args.project_root or args.manifest.parent)
+    args.output.write_text(render(root, charter, playbooks), encoding="utf-8")
