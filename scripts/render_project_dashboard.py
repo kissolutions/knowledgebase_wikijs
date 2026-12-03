@@ -26,6 +26,10 @@ h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{mar
 .playbook-card{max-width:100%;border:1px solid var(--border);border-top:3px solid var(--accent);
 border-radius:10px;background:var(--panel);overflow:hidden}
 .playbook-card .step{min-height:0;border:0;border-radius:0;background:transparent}
+.workflow-home{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;
+padding:8px 12px;border:1px solid #59769a;border-radius:10px;color:#edf5ff;background:#192b44;text-align:left}
+.workflow-home.active,.workflow-home:hover{background:#253f62;border-color:#94badf}
+.workflow-home span{font-size:13px;color:#d2e2f6}
 .playbook-card .step:hover{background:#2a4370}
 .playbook-card.not-run{background:#353a42;color:#fff}
 .playbook-card.not-run{border-top-color:#7b8593}
@@ -279,7 +283,11 @@ def workflow_cards(root, nodes):
                         f'<span class="milestone-dot" style="--dot:{color}" aria-hidden="true"></span>{name}</button></li>')
         return '<ul class="milestone-list">' + ''.join(rows) + '</ul>' if rows else ''
 
-    cards = []
+    milestones = len(ungrouped) + sum(len(children) for children in playbooks.values())
+    counts = (f'{len(playbooks)} playbook{"s" if len(playbooks) != 1 else ""} · '
+              f'{milestones} milestone{"s" if milestones != 1 else ""}')
+    cards = [f'<li><button class="workflow-home active" data-page="framework" title="Framework Overview">'
+             f'<strong>WORKFLOW</strong><span>{counts}</span></button></li>']
     for key, children in playbooks.items():
         node = nodes[key]
         review = acceptance_under_review(node)
