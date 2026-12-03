@@ -70,9 +70,13 @@
     <node id="intake" name="Source and Scope Intake" kind="playbook" version="0.1"
           definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md">
       <state basis="declared">Accepted</state>
+      <acceptance-ref ref="demo-scope-acceptance" review-needed="true"
+                      review-reason="Storyboard simulation. New source information affects the previously accepted scope and requires revalidation."/>
     </node>
     <node id="scope-review" name="Source and Scope" kind="milestone">
       <state basis="declared">Accepted</state>
+      <acceptance-ref ref="demo-scope-acceptance" review-needed="true"
+                      review-reason="Storyboard simulation. New source information affects the previously accepted scope and requires revalidation."/>
     </node>
     <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
           definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
@@ -100,6 +104,12 @@
     <link from="demo-coordination" to="demo-interface-review" relationship="supports"/>
     <link from="demo-coordination" to="demo-design-review" relationship="supports"/>
   </workflow>
+  <acceptances>
+    <acceptance id="demo-scope-acceptance" status="Accepted"
+                scope="Source and Scope Intake and Source and Scope milestone">
+      <evidence source-ref="log" note="Synthetic prior acceptance for dashboard demonstration."/>
+    </acceptance>
+  </acceptances>
   <validations>
     <validation id="v-scope" name="Scope responsibilities reviewed" result="not-run"/>
     <validation id="v-inventory" name="Equipment inventory reconciled against source schedule" result="not-run"/>
