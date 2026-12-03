@@ -10,13 +10,19 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 #menu{font-size:24px;line-height:1.2}main{max-width:1250px;margin:auto;padding:26px 4vw 60px}
 h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{margin:4px 0}
 .track{display:flex;flex-wrap:wrap;align-items:stretch;gap:16px 26px;list-style:none;padding:4px 3px 14px 23px;margin:0 0 22px}
-.track li{display:flex;position:relative;flex:0 1 14rem;min-width:0;max-width:100%}
-.track li+li:before{content:"→";position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:#96b9e7}
+.track>li{display:flex;position:relative;flex:0 1 14rem;min-width:0;max-width:100%}
+.track>li+li:before{content:"→";position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:#96b9e7}
 .step,article,dl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:16px}
 .step{display:flex;min-height:150px;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-width:0;overflow-wrap:anywhere;color:white;text-decoration:none}
-.step strong{margin-bottom:auto}.playbook{border-top:3px solid var(--accent)}
-.milestone{border:1px solid #79b9ff;border-top:3px solid #79b9ff;background:#253e68}
-.milestone small{color:#aed4ff}.milestone:hover{background:#305185}
+.playbook-card{width:100%;border:1px solid var(--border);border-top:3px solid var(--accent);
+border-radius:10px;background:var(--panel);overflow:hidden}
+.playbook-card .step{min-height:0;border:0;border-radius:0;background:transparent}
+.playbook-card .step:hover{background:#2a4370}
+.milestone-list{list-style:none;margin:0;padding:0 8px 8px}
+.milestone-row{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-radius:5px;
+background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:13px}
+.milestone-row:hover,.milestone-row.active{background:#34528a}
+.milestone-dot{width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none;align-self:center}
 small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
 .badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
 .review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
@@ -26,8 +32,8 @@ dialog::backdrop{background:#050b16ab}#close{margin:0 0 14px}
 aside a,nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
 dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
 @media(max-width:650px){.project{display:none}}
-@media(max-width:500px){.track{display:block;padding-left:3px}.track li{display:block}
-.track li+li:before{content:"↓";position:static;transform:none;display:block;padding-left:20px}.step{gap:2px;min-height:112px}}
+@media(max-width:500px){.track{display:block;padding-left:3px}.track>li{display:block}
+.track>li+li:before{content:"↓";position:static;transform:none;display:block;padding-left:20px}.step{gap:2px;min-height:112px}}
 
 body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 header,.project-header,.pinned{flex:none}.pinned{background:#152640;border-bottom:1px solid var(--border);overflow:auto;max-height:38dvh;padding:10px 4vw}
@@ -74,7 +80,7 @@ background:#111d33;border:1px solid #7190ba;border-radius:6px;padding:7px 10px;f
 <div class="subnav"><button class="toc" data-page="node-intake">Source and Scope Intake</button><button class="toc" data-page="node-scope-review">Source and Scope</button><button class="toc" data-page="node-inventory">Engineering Inventory and Reconciliation</button><button class="toc" data-page="node-inventory-review">Engineering Inventory</button><button class="toc" data-page="node-architecture-review">Architecture and Detailed Design</button></div></nav></dialog>
 <div class="project-header"><dl><div><dt>Project</dt><dd>Synthetic controls project</dd></div><div><dt>Project ID</dt><dd>DEMO-CTL</dd></div><div><dt>Manifest revision</dt><dd>DRAFT-01</dd></div><div><dt>Generated</dt><dd>2026-12-02T00:00:00Z</dd></div><div><dt>Core</dt><dd>knowledgebase_wikijs</dd></div><div><dt>Domains</dt><dd>controls-engineering</dd></div></dl></div>
 <section class="pinned" id="workflow" aria-label="Playbook workflow">
-<ol class="track" aria-label="Playbook workflow"><li><button class="step playbook" data-page="node-intake"><small>playbook</small><strong>Source and Scope Intake</strong><span class="badge">First Run</span></button></li><li><button class="step milestone" data-page="node-scope-review"><small>milestone</small><strong>Source and Scope</strong><span class="badge">Not Run</span></button></li><li><button class="step playbook" data-page="node-inventory"><small>playbook</small><strong>Engineering Inventory and Reconciliation</strong><span class="badge">Not Run</span></button></li><li><button class="step milestone" data-page="node-inventory-review"><small>milestone</small><strong>Engineering Inventory</strong><span class="badge">Not Run</span></button></li><li><button class="step milestone" data-page="node-architecture-review"><small>milestone</small><strong>Architecture and Detailed Design</strong><span class="badge">Not Run</span></button></li></ol></section>
+<ol class="track"><li><div class="playbook-card"><button class="step" data-page="node-intake"><strong>Source and Scope Intake</strong><span class="badge">First Run</span></button><ul class="milestone-list"><li><button class="milestone-row" data-page="node-scope-review" aria-label="Source and Scope · Not Run" title="Source and Scope · Not Run"><span class="milestone-dot" style="--dot:#8a98ab" aria-hidden="true"></span>Source and Scope</button></li></ul></div></li><li><div class="playbook-card"><button class="step" data-page="node-inventory"><strong>Engineering Inventory and Reconciliation</strong><span class="badge">Not Run</span></button><ul class="milestone-list"><li><button class="milestone-row" data-page="node-inventory-review" aria-label="Engineering Inventory · Not Run" title="Engineering Inventory · Not Run"><span class="milestone-dot" style="--dot:#8a98ab" aria-hidden="true"></span>Engineering Inventory</button></li><li><button class="milestone-row" data-page="node-architecture-review" aria-label="Architecture and Detailed Design · Not Run" title="Architecture and Detailed Design · Not Run"><span class="milestone-dot" style="--dot:#8a98ab" aria-hidden="true"></span>Architecture and Detailed Design</button></li></ul></div></li></ol></section>
 <main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1><table class="charter"><tr class="section-row"><th colspan="2">PROJECT CHARTER</th></tr><tr><th>PROJECT NAME</th><td>Synthetic controls project</td></tr><tr><th>PROJECT LOCATION</th><td>Demonstration facility</td></tr><tr><th>MAP LINK</th><td>—</td></tr><tr><th>PROJECT TAGS</th><td>Controls coordination</td></tr><tr><th>SQUARE FOOTAGE</th><td>—</td></tr><tr><th>PROJECT FOLDER</th><td>Demo project workspace</td></tr><tr class="section-row"><th colspan="2">CONTACTS</th></tr><tr><th>OWNER</th><td>Demo facilities team</td></tr><tr><th>ARCHITECT</th><td>—</td></tr><tr><th>STRUCTURAL</th><td>—</td></tr><tr><th>CIVIL</th><td>—</td></tr><tr><th>GC</th><td>—</td></tr><tr><th>KITCHEN</th><td>—</td></tr><tr><th>OTHERS</th><td>Demo controls designer</td></tr><tr class="section-row"><th colspan="2">CODE ANALYSIS</th></tr><tr><th>AHJ</th><td>—</td></tr><tr><th>Codes</th><td>—</td></tr><tr class="section-row"><th colspan="2">PROJECT SCOPE</th></tr><tr><th>OVERALL PROJECT SCOPE</th><td>Coordinate the controls inventory and preliminary architecture.</td></tr><tr><th>M</th><td>Review equipment interfaces.</td></tr><tr><th>P</th><td>—</td></tr><tr><th>E</th><td>Coordinate controller power and point inventory.</td></tr><tr><th>T</th><td>—</td></tr><tr class="section-row"><th colspan="2">OTHER STUFF</th></tr></table></section>
 <section id="framework"><h1>Framework</h1><div class="grid"><div class="panel"><h2>Framework templates</h2><table>
 <thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>

@@ -19,13 +19,19 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 #menu{font-size:24px;line-height:1.2}main{max-width:1250px;margin:auto;padding:26px 4vw 60px}
 h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{margin:4px 0}
 .track{display:flex;flex-wrap:wrap;align-items:stretch;gap:16px 26px;list-style:none;padding:4px 3px 14px 23px;margin:0 0 22px}
-.track li{display:flex;position:relative;flex:0 1 14rem;min-width:0;max-width:100%}
-.track li+li:before{content:"→";position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:#96b9e7}
+.track>li{display:flex;position:relative;flex:0 1 14rem;min-width:0;max-width:100%}
+.track>li+li:before{content:"→";position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:#96b9e7}
 .step,article,dl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:16px}
 .step{display:flex;min-height:150px;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-width:0;overflow-wrap:anywhere;color:white;text-decoration:none}
-.step strong{margin-bottom:auto}.playbook{border-top:3px solid var(--accent)}
-.milestone{border:1px solid #79b9ff;border-top:3px solid #79b9ff;background:#253e68}
-.milestone small{color:#aed4ff}.milestone:hover{background:#305185}
+.playbook-card{width:100%;border:1px solid var(--border);border-top:3px solid var(--accent);
+border-radius:10px;background:var(--panel);overflow:hidden}
+.playbook-card .step{min-height:0;border:0;border-radius:0;background:transparent}
+.playbook-card .step:hover{background:#2a4370}
+.milestone-list{list-style:none;margin:0;padding:0 8px 8px}
+.milestone-row{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-radius:5px;
+background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:13px}
+.milestone-row:hover,.milestone-row.active{background:#34528a}
+.milestone-dot{width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none;align-self:center}
 small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
 .badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
 .review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
@@ -35,8 +41,8 @@ dialog::backdrop{background:#050b16ab}#close{margin:0 0 14px}
 aside a,nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
 dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
 @media(max-width:650px){.project{display:none}}
-@media(max-width:500px){.track{display:block;padding-left:3px}.track li{display:block}
-.track li+li:before{content:"↓";position:static;transform:none;display:block;padding-left:20px}.step{gap:2px;min-height:112px}}
+@media(max-width:500px){.track{display:block;padding-left:3px}.track>li{display:block}
+.track>li+li:before{content:"↓";position:static;transform:none;display:block;padding-left:20px}.step{gap:2px;min-height:112px}}
 """
 
 STYLE += """
@@ -193,14 +199,9 @@ def workflow_state(node):
     return 'In Progress' if state.lower() == 'running' else state
 
 
-def gauge_sections(root, nodes):
-    """Assign angular widths in clockwise reading order."""
-    sweep = 340
+def group_milestones(root, nodes):
     playbooks = {key: [] for key, node in nodes.items() if node.get('kind') == 'playbook'}
-    milestones = [key for key in nodes if key not in playbooks]
-    if not playbooks:
-        return [(key, sweep / len(milestones)) for key in milestones]
-
+    milestones = {key for key in nodes if key not in playbooks}
     owners = {}
     for link in root.findall(f'{NS}workflow/{NS}link'):
         source, target = link.get('from'), link.get('to')
@@ -217,6 +218,17 @@ def gauge_sections(root, nodes):
         else:
             ungrouped.append(key)
 
+    return playbooks, ungrouped
+
+
+def gauge_sections(root, nodes):
+    """Assign angular widths in clockwise reading order."""
+    sweep = 340
+    playbooks, ungrouped = group_milestones(root, nodes)
+    if not playbooks:
+        return [(key, sweep / len(ungrouped)) for key in ungrouped]
+
+    milestones = [key for key in nodes if key not in playbooks]
     milestone_width = min(12, sweep / (2 * len(milestones))) if milestones else 12
     playbook_width = (sweep - len(milestones) * milestone_width) / len(playbooks)
     sections = [(key, milestone_width) for key in ungrouped]
@@ -226,6 +238,39 @@ def gauge_sections(root, nodes):
         for milestone in children:
             sections.extend(((milestone, milestone_width), (key, share)))
     return sections
+
+
+def workflow_cards(root, nodes):
+    playbooks, ungrouped = group_milestones(root, nodes)
+    dot_colors = {'accepted': '#239947', 'accepted with exceptions': '#239947', 'validated': '#239947',
+                  'needs review': '#c76c46', 'first run': '#66b9d5', 'in progress': '#32f06b',
+                  'rejected': '#ea7078', 'blocked': '#ea7078', 'proposed': '#af9ae7'}
+
+    def milestone_list(keys):
+        rows = []
+        for key in keys:
+            node = nodes[key]
+            status = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
+            color = dot_colors.get(status.lower().replace('-', ' '), '#8a98ab')
+            name = escape(node.get('name'))
+            label = f'{name} · {escape(status)}'
+            rows.append(f'<li><button class="milestone-row" data-page="node-{escape(key)}" '
+                        f'aria-label="{label}" title="{label}">'
+                        f'<span class="milestone-dot" style="--dot:{color}" aria-hidden="true"></span>{name}</button></li>')
+        return '<ul class="milestone-list">' + ''.join(rows) + '</ul>' if rows else ''
+
+    cards = []
+    for key, children in playbooks.items():
+        node = nodes[key]
+        review = acceptance_under_review(node)
+        status = 'Needs Review' if review else workflow_state(node)
+        badge_class = 'badge review' if review else 'badge'
+        cards.append(f'<li><div class="playbook-card"><button class="step" data-page="node-{escape(key)}">'
+                     f'<strong>{escape(node.get("name"))}</strong>'
+                     f'<span class="{badge_class}">{escape(status)}</span></button>'
+                     f'{milestone_list(children)}</div></li>')
+    return (f'<ol class="track">{"".join(cards)}</ol>'
+            + ('<p>Milestones without a playbook</p>' + milestone_list(ungrouped) if ungrouped else ''))
 
 
 def progress_donut(root, nodes):
@@ -360,7 +405,6 @@ def render(root, charter=None, playbooks=None):
                 if r.get("review-needed") in ("true", "1")]
 
     playbooks = playbooks or {}
-    steps = []
     notes = []
     navigation = []
     for key, n in nodes.items():
@@ -368,10 +412,6 @@ def render(root, charter=None, playbooks=None):
         name = escape(n.get("name"))
         kind = escape(n.get("kind"))
         review = reasons(n)
-        badge = '<span class="badge review">Needs Review</span>' if review else (
-            f'<span class="badge">{state(n)}</span>')
-        steps.append(f'<li><button class="step {kind}" data-page="{target}"><small>{kind}</small>'
-                     f'<strong>{name}</strong>{badge}</button></li>')
         navigation.append(f'<button class="toc" data-page="{target}">{name}</button>')
         caption = state(n)
         basis = n.find(NS + "state")
@@ -411,7 +451,7 @@ def render(root, charter=None, playbooks=None):
 <div class="subnav">{''.join(navigation)}</div></nav></dialog>
 <div class="project-header"><dl>{fields}</dl></div>
 <section class="pinned" id="workflow" aria-label="Playbook workflow">
-<ol class="track" aria-label="Playbook workflow">{''.join(steps)}</ol></section>
+{workflow_cards(root, nodes)}</section>
 <main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1>{charter_table(charter)}</section>
 <section id="framework"><h1>Framework</h1>{framework(root,nodes)}</section>{''.join(notes)}</main>
 <script>{SCRIPT}</script></html>"""
