@@ -29,6 +29,7 @@ border-radius:10px;background:var(--panel);overflow:hidden}
 .workflow-home{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.15;
 padding:4px 7px;border:1px solid #59769a;border-radius:10px;color:#edf5ff;background:#192b44;text-align:left}
 .workflow-home.active,.workflow-home:hover{background:#253f62;border-color:#94badf}
+.workflow-home strong{margin-bottom:7px}
 .workflow-home span{font-size:13px;color:#d2e2f6}
 .playbook-card .step:hover{background:#2a4370}
 .playbook-card.not-run{background:#353a42;color:#fff}
