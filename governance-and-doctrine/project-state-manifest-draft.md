@@ -85,6 +85,12 @@ During reconciliation, compare names and positions, read the changelog, and chec
 - Carry the later milestones’ states and evidence through the sequence shift where their work and criteria still match. If a milestone was removed, retire it from the active sequence and preserve its history.
 - If the changelog or definitions leave a mapping or its effect on an acceptance unclear, record the specific question for the PE before carrying that decision forward.
 
+### Acceptance after reconciliation
+
+When an adopted playbook change affects the basis of an acceptance, reconciliation sets `review-needed` and a short `review-reason` on the milestone’s `acceptance-ref`. The flag concerns that decision’s applicability to this milestone today. Preserve the original acceptance status, declared workflow state, revision, scope and evidence. Show **Needs review** as the primary badge for the affected scope, with the previous decision alongside it. Keep the flag across reconciliations until there is a recorded disposition.
+
+A renumbering with equivalent scope and criteria carries the acceptance forward. An added criterion, a changed input used by the decision, or an uncertain mapping prompts review of the affected scope. Recheck just that portion when the impact can be isolated. Ask for a full milestone review when the change affects the whole basis or its impact cannot be bounded. The PE may confirm the earlier decision still applies or record a revised decision with its scope and evidence. A passing validation supplies evidence for that disposition.
+
 ## Validation badges
 
 Use the existing script or rule's readable name and basic outcome. Optional references point to the rule and its output. A script completion error is `run-error`; it does not establish that the engineering design failed a check.
@@ -119,7 +125,7 @@ The XML is illustrative throughout. Referenced project files, people, results an
 
 | Workflow card | State and labels | Attention badge | Validation |
 |---|---|---|---|
-| Source and Scope | Accepted with exceptions | 0 blocking · 1 incomplete | Scope responsibilities reviewed — Passed |
+| Source and Scope | Needs review · previously accepted with exceptions | 0 blocking · 1 incomplete | Scope responsibilities reviewed — Passed |
 | Engineering Inventory | Draft · Tool Work | 1 blocking · 1 incomplete | Inventory reconciliation — Needs review, previously Passed; equipment links — Findings |
 | Architecture and Detailed Design | Proposal · Hail Mary | 0 blocking · 1 incomplete | Controller capacity reviewed — Not run |
 

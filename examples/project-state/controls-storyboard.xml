@@ -74,7 +74,8 @@
       <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z"
              source-ref="per" record="REC-001">Accepted with exceptions</state>
       <evidence source-ref="per" record="SCP-001" revision="R03"/>
-      <acceptance-ref ref="acc-m1"/>
+      <acceptance-ref ref="acc-m1" review-needed="true"
+                      review-reason="The adopted intake revision adds a source-readiness criterion outside the recorded review."/>
     </node>
     <node id="inventory-review" name="Engineering Inventory" kind="milestone">
       <summary>Inventory is usable for coordination. Revised schedule needs a targeted review.</summary>
