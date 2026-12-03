@@ -64,7 +64,24 @@ Reconciliation may refresh an inferred state from project evidence. When evidenc
 
 Project work can advance, branch, repeat and resume in any useful order. The manifest records the evidence and declared judgments available at its observation time. Relationships such as `supports` and `informs` describe the workflow context. They impose no execution order.
 
-State text and labels are open vocabulary. Examples include Accepted with exceptions, Draft, Proposal, Tool Work and Hail Mary. A state identifies whether it is declared, inferred or unknown and can cite its author, time and originating record. Acceptance entries retain the exact scope and intended use authorized in the source evidence.
+Use the following states for new workflow entries. Project labels such as Tool Work and Hail Mary can provide additional context. Missing or uncertain status can be shown as Unknown. A state identifies whether it is declared, inferred or unknown and can cite its author, time and originating record. Acceptance entries retain the exact scope and intended use authorized in the source evidence.
+
+| State | Applies to | Meaning |
+|---|---|---|
+| Not Run | Playbook, milestone | Work has yet to start. |
+| First Run | Playbook, milestone | An initial pass has produced an output. |
+| Running | Playbook | An execution is underway now. |
+| In Progress | Playbook | Work is continuing between runs. |
+| Needs Review | Playbook, milestone | Results or a prior decision need attention. |
+| Validated | Playbook | Applicable checks passed for the stated scope and revision. |
+| Accepted | Playbook, milestone | A human accepted the stated scope and revision. Record any exceptions with the decision. |
+| Rejected | Milestone | A human rejected the reviewed scope or revision. |
+| Proposed | Milestone | The proposed checkpoint or milestone outcome awaits disposition. |
+
+These states describe the available evidence. Projects may revisit a state or skip intermediate states as work progresses. A validation result and an acceptance each retain their independent evidence.
+
+The dashboard can display an ordered playbook outline tied to the exact pinned definition. Step descriptions and expected outputs summarize that definition. Show project evidence at the level where it was recorded. The storyboard’s outlines use the synthetic example’s pinned controls definitions.
+
 
 An XML label alone cannot establish an acceptance. Preserve the supporting evidence. Unknown attribution or revisions remain unknown.
 
@@ -126,8 +143,8 @@ The XML is illustrative throughout. Referenced project files, people, results an
 | Workflow card | State and labels | Attention badge | Validation |
 |---|---|---|---|
 | Source and Scope | Needs review · previously accepted with exceptions | 0 blocking · 1 incomplete | Scope responsibilities reviewed — Passed |
-| Engineering Inventory | Draft · Tool Work | 1 blocking · 1 incomplete | Inventory reconciliation — Needs review, previously Passed; equipment links — Findings |
-| Architecture and Detailed Design | Proposal · Hail Mary | 0 blocking · 1 incomplete | Controller capacity reviewed — Not run |
+| Engineering Inventory | Needs Review · Tool Work | 1 blocking · 1 incomplete | Inventory reconciliation — Needs review, previously Passed; equipment links — Findings |
+| Architecture and Detailed Design | Proposed · Hail Mary | 0 blocking · 1 incomplete | Controller capacity reviewed — Not run |
 
 The inventory review opens an inquiry explaining that schedule B arrived after a check against schedule A. The acceptance opens its PER decision and field exception. The architecture card shows ongoing work while the inventory question remains open. The history panel displays two sourced events. Reconciliation shows the unavailable field notes.
 

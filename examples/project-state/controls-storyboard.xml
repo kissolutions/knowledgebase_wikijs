@@ -71,7 +71,7 @@
   <workflow>
     <node id="intake" name="Source and Scope Intake" kind="playbook" version="0.1"
           definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md">
-      <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z">Reviewed</state>
+      <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z">Needs Review</state>
       <evidence source-ref="per" record="REC-001" revision="R03"/>
     </node>
     <node id="scope-review" name="Source and Scope" kind="milestone">
@@ -84,18 +84,18 @@
     </node>
     <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
           definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
-      <state basis="inferred" source-ref="edp">In progress</state>
+      <state basis="inferred" source-ref="edp">In Progress</state>
     </node>
     <node id="inventory-review" name="Engineering Inventory" kind="milestone">
       <summary>Inventory is usable for coordination. Revised schedule needs a targeted review.</summary>
-      <state basis="declared" by="Demo PE" source-ref="per" record="WP-002">Draft</state>
+      <state basis="declared" by="Demo PE" source-ref="per" record="WP-002">Needs Review</state>
       <label>Tool Work</label>
       <evidence source-ref="per" record="WP-002" revision="R03"/>
       <evidence source-ref="edp" revision="R04"/>
     </node>
     <node id="architecture-review" name="Architecture and Detailed Design" kind="milestone">
       <summary>Preliminary architecture is underway while inventory questions remain open.</summary>
-      <state basis="declared" by="Demo PE" source-ref="per" record="WP-004">Proposal</state>
+      <state basis="declared" by="Demo PE" source-ref="per" record="WP-004">Proposed</state>
       <label>Hail Mary</label>
       <evidence source-ref="per" record="WP-004" revision="R03"/>
     </node>

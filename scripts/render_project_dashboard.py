@@ -1,6 +1,7 @@
 """Render a standalone project header and workflow from a KIS v0.1 manifest."""
 import argparse
 import csv
+import json
 from collections import Counter
 from html import escape
 from pathlib import Path
@@ -30,7 +31,7 @@ background:#0f1b31;color:white;border:0;border-right:1px solid var(--border);pad
 dialog::backdrop{background:#050b16ab}.selector{display:flex;border:1px solid var(--border);border-radius:24px;padding:3px}
 .selector button{flex:auto;border:0;background:transparent;border-radius:20px;padding:7px 8px;font-size:14px}
 .selector button[aria-pressed=true]{background:#155d55;color:white}#close{margin:14px 0}
-nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
+aside a,nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
 dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
 @media(max-width:650px){.project{display:none}}
 @media(max-width:500px){.track{display:block}.track li{display:block}
@@ -52,11 +53,30 @@ table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:t
 .chart b{display:grid;place-items:center;background:#203556;width:68px;height:68px;border-radius:50%}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.pinned{max-height:32dvh}}
 [hidden]{display:none!important}
+.play-detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:18px}
+.play-detail ol{margin:0;padding-left:24px}.play-detail li{margin-bottom:8px}
+.play-detail summary{display:block;cursor:pointer;border-radius:6px;padding:8px;list-style:none}
+.play-detail summary::-webkit-details-marker{display:none}
+.play-detail summary span{display:block;color:#d3dfee}
+.play-detail details[open] summary,.play-detail summary:hover{background:#34528a}
+.play-detail .panel{align-self:start}.play-detail h4{margin:12px 0 2px}
+@media(max-width:760px){.play-detail{grid-template-columns:1fr}}
 """
 
 SCRIPT = """
 const drawer = document.querySelector('#drawer');
 const main = document.querySelector('main');
+document.querySelectorAll('.play-detail').forEach(layout => {
+  const descriptions = [...layout.querySelectorAll('details')];
+  const panels = [...layout.querySelectorAll('[data-step-panel]')];
+  descriptions.forEach((description, index) => {
+    description.querySelector('summary').onclick = event => {
+      event.preventDefault();
+      descriptions.forEach((item, i) => item.open = i === index);
+      panels.forEach((panel, i) => panel.hidden = i !== index);
+    };
+  });
+});
 function openPage(id) {
   for (const page of main.children) page.hidden = page.id !== id;
   document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === id));
@@ -156,7 +176,28 @@ def framework(root, nodes):
 <p>Current acceptances count up to the first Not Run step. Items awaiting acceptance review carry no completion credit.</p></div></div>"""
 
 
-def render(root, charter=None):
+def playbook_detail(definition, steps, records):
+    if not steps:
+        return '<p>Step descriptions are unavailable for this playbook revision.</p>' + records
+    entries = []
+    panels = []
+    for index, step in enumerate(steps):
+        title = escape(step['title'])
+        description = escape(step['description'])
+        output = escape(step['output'])
+        entries.append(f'<li><details{" open" if index == 0 else ""}><summary>'
+                       f'<strong>{title}</strong><span>{description}</span></summary></details></li>')
+        panels.append(f'<div data-step-panel{" hidden" if index else ""}><h3>{title}</h3>'
+                      f'<h4>Expected output</h4><p>{output}</p>'
+                      '<p>No project evidence recorded for this step.</p></div>')
+    source = (f'<p><a href="{escape(definition, quote=True)}">Open pinned playbook</a></p>'
+              if definition.startswith('https://') else '')
+    return (f'<div class="play-detail"><ol>{"".join(entries)}</ol>'
+            f'<aside class="panel">{"".join(panels)}'
+            f'<h4>Playbook-level records</h4>{records or "<p>No records linked.</p>"}{source}</aside></div>')
+
+
+def render(root, charter=None, playbooks=None):
     if root.tag != NS + "project-state" or root.get("schema-version") != "0.1":
         raise ValueError("Expected a KIS v0.1 project-state manifest")
     project = root.find(f"{NS}header/{NS}project")
@@ -181,6 +222,7 @@ def render(root, charter=None):
                 for r in n.findall(NS + "acceptance-ref")
                 if r.get("review-needed") in ("true", "1")]
 
+    playbooks = playbooks or {}
     steps = []
     notes = []
     navigation = []
@@ -189,7 +231,7 @@ def render(root, charter=None):
         name = escape(n.get("name"))
         kind = escape(n.get("kind"))
         review = reasons(n)
-        badge = '<span class="badge review">Needs review</span>' if review else (
+        badge = '<span class="badge review">Needs Review</span>' if review else (
             f'<span class="badge">{state(n)}</span>')
         steps.append(f'<li><button class="step {kind}" data-page="{target}"><small>{kind}</small>'
                      f'<strong>{name}</strong>{badge}</button></li>')
@@ -199,7 +241,7 @@ def render(root, charter=None):
         if basis is not None:
             caption += " · " + escape(basis.get("basis", "unknown"))
         if review:
-            caption = "Needs review · previously " + caption
+            caption = "Needs Review · previously " + caption
         labels = [escape(t.text) for t in n.findall(NS + "label") if t.text]
         detail = [n.findtext(NS + "summary"), *review]
         if n.get('version'):
@@ -212,10 +254,13 @@ def render(root, charter=None):
                 for check in root.findall(f'{NS}validations/{NS}validation'):
                     if check.get('id') == link.get('from'):
                         detail.append(check.get('name') + ' · ' + check.get('result')
-                                      + (' · Needs review' if check.get('review-needed') in ('true','1') else ''))
+                                      + (' · Needs Review' if check.get('review-needed') in ('true','1') else ''))
+        records = "".join(f"<p>{escape(line)}</p>" for line in detail if line)
+        if n.get('kind') == 'playbook':
+            definition = n.get('definition', '')
+            records = playbook_detail(definition, playbooks.get(definition, []), records)
         notes.append(f'<article id="{target}" hidden><small>{kind}</small><h3>{name}</h3>'
-                     f'<p>{" · ".join([caption, *labels])}</p>'
-                     + "".join(f"<p>{escape(line)}</p>" for line in detail if line) + "</article>")
+                     f'<p>{" · ".join([caption, *labels])}</p>{records}</article>')
     title = escape(project.get("name"))
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -242,5 +287,7 @@ if __name__ == "__main__":
     parser.add_argument("manifest", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--oil", type=Path, help="OIL workbook or exported Charter CSV")
+    parser.add_argument("--playbooks", type=Path, help="Step summaries keyed by pinned playbook URL")
     args = parser.parse_args()
-    args.output.write_text(render(ET.parse(args.manifest).getroot(), args.oil), encoding="utf-8")
+    playbooks = json.loads(args.playbooks.read_text(encoding="utf-8")) if args.playbooks else None
+    args.output.write_text(render(ET.parse(args.manifest).getroot(), args.oil, playbooks), encoding="utf-8")
