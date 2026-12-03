@@ -141,13 +141,7 @@ Clicking a validation or attention badge gives the AI agent the human-readable n
 
 The XML is illustrative throughout. Referenced project files, people, results and approvals are fictional and are not supplied as real evidence.
 
-| Workflow card | State and labels | Attention badge | Validation |
-|---|---|---|---|
-| Source and Scope | Needs review · previously accepted with exceptions | 0 blocking · 1 incomplete | Scope responsibilities reviewed — Passed |
-| Engineering Inventory | Needs Review · Tool Work | 1 blocking · 1 incomplete | Inventory reconciliation — Needs review, previously Passed; equipment links — Findings |
-| Architecture and Detailed Design | Proposed · Hail Mary | 0 blocking · 1 incomplete | Controller capacity reviewed — Not run |
-
-The inventory review opens an inquiry explaining that schedule B arrived after a check against schedule A. The acceptance opens its PER decision and field exception. The architecture card shows ongoing work while the inventory question remains open. The history panel displays two sourced events. Reconciliation shows the unavailable field notes.
+The storyboard starts before the first run. Each playbook and milestone is Not Run. The configured checks have no results yet, and the open-item list is empty. The charter, source inventory, playbook outlines and framework versions describe the starting project setup.
 
 PER scope/WP dashboards can be opened through evidence references in this draft. A full structured export of their progress columns and relationships is a subsequent extension once the card behavior is reviewed.
 
