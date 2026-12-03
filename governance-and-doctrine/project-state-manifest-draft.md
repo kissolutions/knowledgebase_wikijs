@@ -58,6 +58,10 @@ Starting version records origin. A formally approved baseline additionally needs
 
 ## Workflow behavior
 
+The project’s Project State Manifest is the authoritative record of each playbook’s current state for that project. Record it on the playbook’s workflow node. Dashboards and archive views read that field, including its basis. The PE can declare a state directly in the manifest with a name and date. Supporting project records can be linked when available.
+
+Reconciliation may refresh an inferred state from project evidence. When evidence conflicts with a declared state, retain the declaration and record the discrepancy for PE review. A later PE declaration can revise it. A playbook state applies to that playbook alone. Milestone acceptance has its own scope and evidence.
+
 Project work can advance, branch, repeat and resume in any useful order. The manifest records the evidence and declared judgments available at its observation time. Relationships such as `supports` and `informs` describe the workflow context. They impose no execution order.
 
 State text and labels are open vocabulary. Examples include Accepted with exceptions, Draft, Proposal, Tool Work and Hail Mary. A state identifies whether it is declared, inferred or unknown and can cite its author, time and originating record. Acceptance entries retain the exact scope and intended use authorized in the source evidence.
