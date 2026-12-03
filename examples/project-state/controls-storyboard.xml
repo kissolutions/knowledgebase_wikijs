@@ -76,7 +76,7 @@
     </node>
     <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
           definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
-      <state basis="declared">In Progress</state>
+      <state basis="declared">Validated</state>
     </node>
     <node id="inventory-review" name="Engineering Inventory" kind="milestone">
       <state basis="declared">Not Run</state>
@@ -84,9 +84,21 @@
     <node id="architecture-review" name="Architecture and Detailed Design" kind="milestone">
       <state basis="declared">Not Run</state>
     </node>
+    <node id="demo-coordination" name="Design Coordination (Demo)" kind="playbook" version="0.1"
+          definition="storyboard:design-coordination">
+      <state basis="declared">In Progress</state>
+    </node>
+    <node id="demo-interface-review" name="Interface Review (Demo)" kind="milestone">
+      <state basis="declared">Not Run</state>
+    </node>
+    <node id="demo-design-review" name="Coordinated Design Review (Demo)" kind="milestone">
+      <state basis="declared">Not Run</state>
+    </node>
     <link from="intake" to="scope-review" relationship="supports"/>
     <link from="inventory" to="inventory-review" relationship="supports"/>
     <link from="inventory-review" to="architecture-review" relationship="informs"/>
+    <link from="demo-coordination" to="demo-interface-review" relationship="supports"/>
+    <link from="demo-coordination" to="demo-design-review" relationship="supports"/>
   </workflow>
   <validations>
     <validation id="v-scope" name="Scope responsibilities reviewed" result="not-run"/>

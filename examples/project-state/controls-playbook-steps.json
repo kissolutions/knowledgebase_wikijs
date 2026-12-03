@@ -77,5 +77,22 @@
       "description": "Check the inventory and assemble schedules, marked plans and open decisions.",
       "output": "Owner review package"
     }
+  ],
+  "storyboard:design-coordination": [
+    {
+      "title": "Compare system interfaces",
+      "description": "Demonstration step for reviewing equipment, controls and external interface assumptions.",
+      "output": "Interface Review (Demo)"
+    },
+    {
+      "title": "Coordinate design decisions",
+      "description": "Demonstration step for resolving sample interface decisions and recording remaining questions.",
+      "output": "Coordination notes (Demo)"
+    },
+    {
+      "title": "Assemble coordinated review",
+      "description": "Demonstration step for presenting the sample design and open decisions for review.",
+      "output": "Coordinated Design Review (Demo)"
+    }
   ]
 }
