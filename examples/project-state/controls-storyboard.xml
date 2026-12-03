@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-state xmlns="urn:kis:project-state:0.1"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="urn:kis:project-state:0.1 ../../schemas/project-state/project-state-v0.1.xsd"
+               schema-version="0.1" revision="DRAFT-01"
+               generated-at="2026-12-02T00:00:00Z">
+  <!-- Entirely synthetic storyboard. Referenced project files and approvals are illustrative. -->
+  <header>
+    <project id="DEMO-CTL" name="Synthetic controls project"
+             description="Illustrative controls coordination and dashboard storyboard"/>
+    <dependencies>
+      <core name="knowledgebase_wikijs"
+            location="https://github.com/kissolutions/knowledgebase_wikijs">
+        <starting commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
+        <last-reconciled commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+                        observed-at="2026-12-01T19:00:00Z"/>
+        <domain-version commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+                         observed-at="2026-12-02T00:00:00Z" availability="available"/>
+        <templates>
+          <template id="template-log" name="Project Status Log"
+                    location="templates/project-status-log/PROJECT_STATUS_LOG_TEMPLATE.md"
+                    project-source-ref="log">
+            <starting commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
+            <last-reconciled commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"/>
+            <domain-version commit="a119fac2e4a30ca78c620ff7da1eefbf167e3beb"
+                             observed-at="2026-12-02T00:00:00Z" availability="available"/>
+          </template>
+        </templates>
+      </core>
+      <dependency name="controls-engineering" kind="domain"
+                  location="https://github.com/kissolutions/controls-engineering">
+        <starting commit="f9b9b1c"/>
+        <last-reconciled commit="f9b9b1c" observed-at="2026-12-01T19:00:00Z"/>
+        <domain-version commit="f9b9b1c" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+        <templates>
+          <template id="template-per" name="Project Engineering Register"
+                    project-source-ref="per" note="Synthetic version comparison for this storyboard.">
+            <starting version="1.2"/>
+            <in-use version="1.2" source-ref="per" note="Synthetic project retains its original template structure."/>
+            <last-reconciled source-ref="per" version="1.2" observed-at="2026-12-01T19:00:00Z"/>
+            <domain-version version="1.4"
+                             location="templates/project-engineering-register/PROJECT_PER_v1.4.xlsx"
+                             observed-at="2026-12-02T00:00:00Z" availability="available"/>
+          </template>
+          <template id="template-edp" name="Equipment Device Points"
+                    project-source-ref="edp"
+                    location="templates/equipment-device-points/Equipment_Device_Points_Template_v1.2.xlsx">
+            <starting version="1.2"/>
+            <in-use version="1.2" source-ref="edp"/>
+            <last-reconciled version="1.2" observed-at="2026-12-01T19:00:00Z"/>
+            <domain-version version="1.2" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+          </template>
+        </templates>
+      </dependency>
+    </dependencies>
+  </header>
+  <sources>
+    <file id="per" name="Project Engineering Register" location="registers/project-per.xlsx"
+          revision="R03" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="edp" name="Equipment Device Points" location="registers/project-edp.xlsx"
+          revision="R04" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="log" name="Project Status Log" location="project-status-log.md"
+          observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="schedule" name="Revised equipment schedule" location="sources/equipment-schedule.pdf"
+          revision="B" observed-at="2026-12-02T00:00:00Z" availability="available"/>
+    <file id="field" name="Field verification notes" location="field/verification.pdf"
+          availability="unavailable"/>
+  </sources>
+  <workflow>
+    <node id="intake" name="Source and Scope Intake" kind="playbook" version="0.1"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md">
+      <state basis="declared">Accepted</state>
+      <acceptance-ref ref="demo-scope-acceptance" review-needed="true"
+                      review-reason="Storyboard simulation. New source information affects the previously accepted scope and requires revalidation."/>
+    </node>
+    <node id="scope-review" name="Source and Scope" kind="milestone">
+      <state basis="declared">Accepted</state>
+      <acceptance-ref ref="demo-scope-acceptance" review-needed="true"
+                      review-reason="Storyboard simulation. New source information affects the previously accepted scope and requires revalidation."/>
+    </node>
+    <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
+      <state basis="declared">Accepted</state>
+    </node>
+    <node id="inventory-review" name="Engineering Inventory" kind="milestone">
+      <state basis="declared">Accepted</state>
+    </node>
+    <node id="architecture-review" name="Architecture and Detailed Design" kind="milestone">
+      <state basis="declared">Accepted</state>
+    </node>
+    <node id="demo-coordination" name="Design Coordination (Demo)" kind="playbook" version="0.1"
+          definition="storyboard:design-coordination">
+      <state basis="declared">Validated</state>
+    </node>
+    <node id="demo-interface-review" name="Interface Review (Demo)" kind="milestone">
+      <state basis="declared">Not Run</state>
+    </node>
+    <node id="demo-design-review" name="Coordinated Design Review (Demo)" kind="milestone">
+      <state basis="declared">Not Run</state>
+    </node>
+    <link from="intake" to="scope-review" relationship="supports"/>
+    <link from="inventory" to="inventory-review" relationship="supports"/>
+    <link from="inventory-review" to="architecture-review" relationship="informs"/>
+    <link from="demo-coordination" to="demo-interface-review" relationship="supports"/>
+    <link from="demo-coordination" to="demo-design-review" relationship="supports"/>
+  </workflow>
+  <acceptances>
+    <acceptance id="demo-scope-acceptance" status="Accepted"
+                scope="Source and Scope Intake and Source and Scope milestone">
+      <evidence source-ref="log" note="Synthetic prior acceptance for dashboard demonstration."/>
+    </acceptance>
+  </acceptances>
+  <validations>
+    <validation id="v-scope" name="Scope responsibilities reviewed" result="not-run"/>
+    <validation id="v-inventory" name="Equipment inventory reconciled against source schedule" result="not-run"/>
+    <validation id="v-links" name="Devices and points linked to equipment" result="not-run"/>
+    <validation id="v-architecture" name="Controller capacity reviewed" result="not-run"/>
+    <link from="v-scope" to="scope-review" relationship="checks"/>
+    <link from="v-inventory" to="inventory-review" relationship="checks"/>
+    <link from="v-links" to="inventory-review" relationship="checks"/>
+    <link from="v-architecture" to="architecture-review" relationship="checks"/>
+  </validations>
+  <attention/>
+</project-state>

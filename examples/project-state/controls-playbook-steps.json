@@ -1,0 +1,98 @@
+{
+  "https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md": [
+    {
+      "title": "Register sources",
+      "description": "Record each source’s revision, location, origin and authority.",
+      "output": "Source and revision matrix"
+    },
+    {
+      "title": "Extract scope obligations",
+      "description": "Capture who owes what, where it applies and any exclusions.",
+      "output": "Scope and responsibility records"
+    },
+    {
+      "title": "Identify boundaries and interfaces",
+      "description": "Identify scope limits, interfaces and unresolved responsibilities.",
+      "output": "Interface list and scope dispositions"
+    },
+    {
+      "title": "Reconcile conflicting evidence",
+      "description": "Compare contracts, drawings, schedules, submittals and register entries.",
+      "output": "Discrepancies with both sources cited"
+    },
+    {
+      "title": "Preserve prior work",
+      "description": "Retain earlier engineering work with its source and attribution.",
+      "output": "Prior-work records"
+    },
+    {
+      "title": "Review scope coverage",
+      "description": "Independently check for missing obligations, contradictions and unresolved responsibilities.",
+      "output": "Scope coverage findings"
+    },
+    {
+      "title": "Assemble the review package",
+      "description": "Prepare the Scope Navigator and discrepancy report for the stated review scope and revision.",
+      "output": "Scope review package"
+    }
+  ],
+  "https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md": [
+    {
+      "title": "Identify systems and equipment",
+      "description": "Record systems and equipment with their source revisions and scope dispositions.",
+      "output": "System and equipment schedules"
+    },
+    {
+      "title": "Capture devices",
+      "description": "Identify devices and document physical containment and other relationships.",
+      "output": "Device records"
+    },
+    {
+      "title": "Capture points",
+      "description": "Record signal names, direction, type and channel evidence.",
+      "output": "Point and source I/O inventory"
+    },
+    {
+      "title": "Document external interfaces",
+      "description": "Record connections across scope boundaries and flag unknown endpoints.",
+      "output": "Field interface records"
+    },
+    {
+      "title": "Record candidate selections",
+      "description": "Capture proposed selections and distinguish reserved I/O, spare capacity and provisions.",
+      "output": "Engineering proposals"
+    },
+    {
+      "title": "Reconcile prior work",
+      "description": "Compare existing lists, markups, RFIs and registers while preserving established IDs.",
+      "output": "Reconciliation findings"
+    },
+    {
+      "title": "Check inventory completeness",
+      "description": "Make an independent comparison against the source set.",
+      "output": "Completeness findings"
+    },
+    {
+      "title": "Run checks and prepare owner review",
+      "description": "Check the inventory and assemble schedules, marked plans and open decisions.",
+      "output": "Owner review package"
+    }
+  ],
+  "storyboard:design-coordination": [
+    {
+      "title": "Compare system interfaces",
+      "description": "Demonstration step for reviewing equipment, controls and external interface assumptions.",
+      "output": "Interface Review (Demo)"
+    },
+    {
+      "title": "Coordinate design decisions",
+      "description": "Demonstration step for resolving sample interface decisions and recording remaining questions.",
+      "output": "Coordination notes (Demo)"
+    },
+    {
+      "title": "Assemble coordinated review",
+      "description": "Demonstration step for presenting the sample design and open decisions for review.",
+      "output": "Coordinated Design Review (Demo)"
+    }
+  ]
+}
