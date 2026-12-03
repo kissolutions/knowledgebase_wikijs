@@ -30,8 +30,7 @@ border-radius:10px;background:var(--panel);overflow:hidden}
 .playbook-card.not-run{background:#353a42;color:#fff}
 .playbook-card.not-run{border-top-color:#7b8593}
 .playbook-card.not-run .badge{background:#272b32;color:#fff}
-.playbook-card.first-run .badge{background:#164e63;color:#e1f5ff}
-.playbook-card.in-progress .badge{background:#185432;color:#e3ffed}
+.playbook-card.first-run .badge,.playbook-card.in-progress .badge{background:#185432;color:#e3ffed}
 .playbook-card.first-run .badge,.playbook-card.in-progress .badge,
 .milestone-row.first-run .milestone-dot,.milestone-row.in-progress .milestone-dot{
 animation:status-pulse 2.4s ease-in-out 2}
@@ -260,7 +259,7 @@ def gauge_sections(root, nodes):
 def workflow_cards(root, nodes):
     playbooks, ungrouped = group_milestones(root, nodes)
     dot_colors = {'accepted': '#239947', 'accepted with exceptions': '#239947', 'validated': '#239947',
-                  'needs review': '#c76c46', 'first run': '#66b9d5', 'in progress': '#32f06b',
+                  'needs review': '#c76c46', 'first run': '#32f06b', 'in progress': '#32f06b',
                   'rejected': '#ea7078', 'blocked': '#ea7078', 'proposed': '#af9ae7'}
 
     bar_states = {'not run': ' not-run', 'first run': ' first-run', 'in progress': ' in-progress'}
@@ -297,9 +296,10 @@ def workflow_cards(root, nodes):
 
 def progress_donut(root, nodes):
     track = '#314468'
+    active = (track, '#32f06b', '#374252', '#63756c')
     colors = {
-        'first run': ('#41726a', '#41726a', '#4a5358', '#4a5358'),
-        'in progress': (track, '#32f06b', track, '#63756c'),
+        'first run': active,
+        'in progress': active,
         'needs review': ('#58605e', '#e8bd61', '#505860', '#716b60'),
         'validated': ('#32f06b', '#32f06b', '#63756c', '#63756c'),
         'accepted': ('#239947', '#239947', '#4a6458', '#4a6458'),
@@ -320,7 +320,9 @@ def progress_donut(root, nodes):
         color_key = 'accepted' if normalized == 'accepted with exceptions' else normalized
         rim, band, muted_rim, muted_band = colors.get(color_key, (track,) * 4)
         if ghost:
-            rim, band = muted_rim, muted_band
+            rim = muted_rim
+            if not (node.get('kind') == 'playbook' and normalized in ('first run', 'in progress')):
+                band = muted_band
         state_colors[key] = (rim, band)
         badge = escape(state) + (' · Prerequisite pending' if ghost else '')
         name = escape(node.get('name'))
