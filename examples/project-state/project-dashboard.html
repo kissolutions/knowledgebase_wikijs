@@ -13,7 +13,7 @@ h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{mar
 .track li{display:flex;flex:1 0 155px}.track li+li:before{content:"→";align-self:center;color:#96b9e7;padding:0 7px}
 .step,article,dl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:16px}
 .step{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;color:white;text-decoration:none}
-.step strong{margin-bottom:auto}.playbook{border-top:3px solid var(--accent)}.milestone{border-top:3px solid #79b9ff}
+.step strong{margin-bottom:auto}.playbook{min-height:150px;border-top:3px solid var(--accent)}.milestone{align-self:center;padding:8px 12px;gap:2px;line-height:1.25;border-top:3px solid #79b9ff}
 small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
 .badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
 .review{background:#453522;color:#f8d58f}article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
@@ -25,7 +25,7 @@ dialog::backdrop{background:#050b16ab}.selector{display:flex;border:1px solid va
 nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
 dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
 @media(max-width:650px){.project{display:none}.track{display:block}.track li{display:block}
-.track li+li:before{content:"↓";display:block;padding-left:20px}.step{gap:2px}}
+.track li+li:before{content:"↓";display:block;padding-left:20px}.step{gap:2px}.playbook{min-height:112px}}
 </style>
 <header><button id="menu" aria-label="Open dashboard navigation" aria-haspopup="dialog">⋮</button>
 <b>KIS <span>/ Project dashboard</span></b><span class="project">Synthetic controls project</span></header>
