@@ -51,7 +51,7 @@ main{overflow:auto;width:100%;flex:1;margin:0 auto;min-height:0}.step.active{out
 table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:top;padding:8px;border-bottom:1px solid #41597c;font-size:14px}th{color:#cfe2fb}
 .charter td{white-space:pre-wrap}.charter th{width:32%}.section-row{background:#162942}
 .progress-layout{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
-.progress-donut{position:relative;display:grid;place-items:center;flex:0 1 144px;aspect-ratio:1}
+.progress-donut{position:relative;display:grid;place-items:center;flex:0 1 176px;aspect-ratio:1}
 .progress-donut span{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 .progress-rim{mask:radial-gradient(closest-side,transparent 66%,black 67% 99%,transparent 100%)}
 .progress-band{mask:radial-gradient(closest-side,transparent 76%,black 77% 89%,transparent 90%)}
@@ -148,7 +148,42 @@ def workflow_state(node):
     return 'In Progress' if state.lower() == 'running' else state
 
 
-def progress_donut(nodes):
+def gauge_sections(root, nodes):
+    """Assign angular widths in counterclockwise reading order."""
+    sweep = 340
+    playbooks = {key: [] for key, node in nodes.items() if node.get('kind') == 'playbook'}
+    milestones = [key for key in nodes if key not in playbooks]
+    if not playbooks:
+        return [(key, sweep / len(milestones)) for key in milestones]
+
+    owners = {}
+    for link in root.findall(f'{NS}workflow/{NS}link'):
+        source, target = link.get('from'), link.get('to')
+        if link.get('relationship') == 'supports' and source in playbooks and target in milestones:
+            owners.setdefault(target, source)
+
+    preceding = None
+    ungrouped = []
+    for key in nodes:
+        if key in playbooks:
+            preceding = key
+        elif owner := owners.get(key, preceding):
+            playbooks[owner].append(key)
+        else:
+            ungrouped.append(key)
+
+    milestone_width = min(12, sweep / (2 * len(milestones))) if milestones else 12
+    playbook_width = (sweep - len(milestones) * milestone_width) / len(playbooks)
+    sections = [(key, milestone_width) for key in ungrouped]
+    for key, children in playbooks.items():
+        share = playbook_width / (len(children) + 1)
+        sections.append((key, share))
+        for milestone in children:
+            sections.extend(((milestone, milestone_width), (key, share)))
+    return sections
+
+
+def progress_donut(root, nodes):
     track = '#314468'
     colors = {
         'first run': ('#41726a', '#41726a', '#4a5358', '#4a5358'),
@@ -160,23 +195,19 @@ def progress_donut(nodes):
     if not nodes:
         return '<p>No playbooks or milestones recorded.</p>'
 
+    sections = gauge_sections(root, nodes)
     segments = []
-    rims = []
-    bands = []
+    state_colors = {}
     ghost = False
-    for index, (key, node) in enumerate(nodes.items()):
+    for key in dict.fromkeys(key for key, _ in sections):
+        node = nodes[key]
         state = 'Needs Review' if acceptance_under_review(node) else workflow_state(node)
         normalized = state.lower().replace('-', ' ')
         color_key = 'accepted' if normalized == 'accepted with exceptions' else normalized
         rim, band, muted_rim, muted_band = colors.get(color_key, (track,) * 4)
         if ghost:
             rim, band = muted_rim, muted_band
-        start = 360 * index / len(nodes)
-        end = 360 * (index + 1) / len(nodes)
-        gap = min(2, (end - start) / 8)
-        for stops, color in ((rims, rim), (bands, band)):
-            stops.extend((f'{color} {start:.5f}deg {end-gap:.5f}deg',
-                          f'var(--panel) {end-gap:.5f}deg {end:.5f}deg'))
+        state_colors[key] = (rim, band)
         badge = escape(state) + (' · Prerequisite pending' if ghost else '')
         segments.append(
             f'<li><button class="progress-segment" data-page="node-{escape(key)}">'
@@ -185,12 +216,28 @@ def progress_donut(nodes):
         if normalized in ('not run', 'first run', 'in progress'):
             ghost = True
 
+    rims = []
+    bands = []
+    start = 0
+    # CSS conic gradients advance clockwise. Reverse the reading order and
+    # rotate to 190° so the 20° opening is centered on the bottom.
+    for key, width in reversed(sections):
+        end = start + width
+        gap = min(1.5, width / 8) if start else 0
+        for stops, color in zip((rims, bands), state_colors[key]):
+            if gap:
+                stops.append(f'transparent {start:.6f}deg {start+gap:.6f}deg')
+            stops.append(f'{color} {start+gap:.6f}deg {end:.6f}deg')
+        start = end
+    for stops in (rims, bands):
+        stops.append('transparent 340deg 360deg')
+
     note = '<p class="progress-note">Muted segments follow a prerequisite that has yet to finish.</p>' if ghost else ''
     return (
         f'<div class="progress-layout"><div class="progress-donut" aria-hidden="true">'
-        f'<span class="progress-rim" style="background:conic-gradient({",".join(rims)})"></span>'
-        f'<span class="progress-band" style="background:conic-gradient({",".join(bands)})"></span>'
-        f'</div><ol class="progress-key" aria-label="Workflow progress, clockwise from top">'
+        f'<span class="progress-rim" style="background:conic-gradient(from 190deg, {",".join(rims)})"></span>'
+        f'<span class="progress-band" style="background:conic-gradient(from 190deg, {",".join(bands)})"></span>'
+        f'</div><ol class="progress-key" aria-label="Workflow progress, counterclockwise from the lower right">'
         f'{"".join(segments)}</ol></div>{note}')
 
 
@@ -214,7 +261,7 @@ def framework(root, nodes):
     return f"""<div class="grid"><div class="panel"><h2>Framework templates</h2><table>
 <thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div><div class="panel"><h2>Open items recorded</h2>{tallies}</div>
-<div class="panel"><h2>Workflow progress</h2>{progress_donut(nodes)}</div></div>"""
+<div class="panel"><h2>Workflow progress</h2>{progress_donut(root, nodes)}</div></div>"""
 
 
 def playbook_detail(definition, steps, records):
