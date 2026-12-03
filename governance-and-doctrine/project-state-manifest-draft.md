@@ -68,6 +68,21 @@ State text and labels are open vocabulary. Examples include Accepted with except
 
 An XML label alone cannot establish an acceptance. Preserve the supporting evidence. Unknown attribution or revisions remain unknown.
 
+### When a playbook changes
+
+Bind each recorded playbook state to the definition used on the project. Use the node’s existing `definition` for the file at an immutable repository revision and `version` for the playbook’s published version label when available. Pin the lifecycle or playbook that defines the milestone sequence as well as any separately versioned procedure whose state is tracked. For older entries with an unknown basis, record that uncertainty. An upstream revision prompts comparison. The PE can keep the project's adopted revision.
+
+Keep the project workflow node ID stable across reconciliations and archive the manifest revision before adopting a changed definition. Read display order and milestone designations from the adopted definition. Match by stable identity and scope. A reused number, title or list position alone cannot establish continuity.
+
+| Change in adopted definition | Treatment of project state |
+|---|---|
+| Milestone inserted | Give it a new project node ID. Its state starts unknown unless project evidence establishes a state. |
+| Milestone removed | Omit it from the active sequence. Preserve its state, acceptance and evidence in the previous manifest revision. Retain a historical node if active records still reference it. Never reuse its ID. |
+| Milestone moved or renumbered | Keep the same node ID and scoped acceptance when the work and criteria are equivalent. Update its display position. Review affected links if prerequisites changed. |
+| Scope or acceptance criteria changed, or identity is ambiguous | Preserve the earlier decision against its original revision and scope. Record a reconciliation finding for the PE and flag affected validations. Establish the state for the revised scope from applicable evidence. |
+
+For example, if a new milestone takes the M2 slot and Engineering Inventory moves to M3, the inventory evidence still belongs to the inventory node. The new M2 starts with its own ID. An earlier inventory acceptance can still be shown with its original scope and revision.
+
 ## Validation badges
 
 Use the existing script or rule's readable name and basic outcome. Optional references point to the rule and its output. A script completion error is `run-error`; it does not establish that the engineering design failed a check.

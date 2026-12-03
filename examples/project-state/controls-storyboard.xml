@@ -69,38 +69,38 @@
           availability="unavailable"/>
   </sources>
   <workflow>
-    <node id="m1" name="Source and Scope" kind="milestone">
+    <node id="scope-review" name="Source and Scope" kind="milestone">
       <summary>Scope accepted for preliminary engineering with a field verification exception.</summary>
       <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z"
              source-ref="per" record="REC-001">Accepted with exceptions</state>
       <evidence source-ref="per" record="SCP-001" revision="R03"/>
       <acceptance-ref ref="acc-m1"/>
     </node>
-    <node id="m2" name="Engineering Inventory" kind="milestone">
+    <node id="inventory-review" name="Engineering Inventory" kind="milestone">
       <summary>Inventory is usable for coordination. Revised schedule needs a targeted review.</summary>
       <state basis="declared" by="Demo PE" source-ref="per" record="WP-002">Draft</state>
       <label>Tool Work</label>
       <evidence source-ref="per" record="WP-002" revision="R03"/>
       <evidence source-ref="edp" revision="R04"/>
     </node>
-    <node id="m4" name="Architecture and Detailed Design" kind="milestone">
+    <node id="architecture-review" name="Architecture and Detailed Design" kind="milestone">
       <summary>Preliminary architecture is underway while inventory questions remain open.</summary>
       <state basis="declared" by="Demo PE" source-ref="per" record="WP-004">Proposal</state>
       <label>Hail Mary</label>
       <evidence source-ref="per" record="WP-004" revision="R03"/>
     </node>
-    <node id="intake" name="Source and Scope Intake" kind="playbook"
-          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c/docs/design-playbooks/processes/m1-source-scope-intake.md">
+    <node id="intake" name="Source and Scope Intake" kind="playbook" version="0.1"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md">
       <state basis="declared" by="Demo PE" as-of="2026-12-01T20:00:00Z">Reviewed</state>
       <evidence source-ref="per" record="REC-001" revision="R03"/>
     </node>
-    <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook"
-          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c/docs/design-playbooks/processes/m2-engineering-inventory.md">
+    <node id="inventory" name="Engineering Inventory and Reconciliation" kind="playbook" version="0.1"
+          definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m2-engineering-inventory.md">
       <state basis="inferred" source-ref="edp">In progress</state>
     </node>
-    <link from="intake" to="m1" relationship="supports"/>
-    <link from="inventory" to="m2" relationship="supports"/>
-    <link from="m2" to="m4" relationship="informs"/>
+    <link from="intake" to="scope-review" relationship="supports"/>
+    <link from="inventory" to="inventory-review" relationship="supports"/>
+    <link from="inventory-review" to="architecture-review" relationship="informs"/>
   </workflow>
   <acceptances>
     <acceptance id="acc-m1" status="accepted-with-exceptions" scope="SCP-001"
@@ -128,10 +128,10 @@
       <evidence source-ref="per" record="ISS-001"/>
     </validation>
     <validation id="v-architecture" name="Controller capacity reviewed" result="not-run"/>
-    <link from="v-scope" to="m1" relationship="checks"/>
-    <link from="v-inventory" to="m2" relationship="checks"/>
-    <link from="v-links" to="m2" relationship="checks"/>
-    <link from="v-architecture" to="m4" relationship="checks"/>
+    <link from="v-scope" to="scope-review" relationship="checks"/>
+    <link from="v-inventory" to="inventory-review" relationship="checks"/>
+    <link from="v-links" to="inventory-review" relationship="checks"/>
+    <link from="v-architecture" to="architecture-review" relationship="checks"/>
   </validations>
   <attention>
     <item id="issue-parent" name="Point parent equipment unresolved" kind="issue"
@@ -146,10 +146,10 @@
           status="Submitted" open="true" owner="Demo coordinator">
       <evidence source-ref="per" record="RFI-001"/>
     </item>
-    <link item-ref="issue-field" node-ref="m1" disposition="incomplete" purpose="Preliminary engineering"/>
-    <link item-ref="issue-parent" node-ref="m2" disposition="incomplete"/>
-    <link item-ref="rfi-interface" node-ref="m2" disposition="blocking" purpose="Issue inventory to programming"/>
-    <link item-ref="rfi-interface" node-ref="m4" disposition="incomplete" purpose="Preliminary architecture"/>
+    <link item-ref="issue-field" node-ref="scope-review" disposition="incomplete" purpose="Preliminary engineering"/>
+    <link item-ref="issue-parent" node-ref="inventory-review" disposition="incomplete"/>
+    <link item-ref="rfi-interface" node-ref="inventory-review" disposition="blocking" purpose="Issue inventory to programming"/>
+    <link item-ref="rfi-interface" node-ref="architecture-review" disposition="incomplete" purpose="Preliminary architecture"/>
   </attention>
   <history>
     <event at="2026-12-01T20:00:00Z" source-ref="log" record="2026-12-01">
