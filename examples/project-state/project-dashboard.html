@@ -9,12 +9,12 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 #menu,#close{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 13px}
 #menu{font-size:24px;line-height:1.2}main{max-width:1250px;margin:auto;padding:26px 4vw 60px}
 h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{margin:4px 0}
-.track{display:flex;flex-wrap:wrap;align-items:stretch;gap:16px 26px;list-style:none;padding:4px 3px 14px 23px;margin:0 0 22px}
-.track>li{display:flex;position:relative;flex:0 1 14rem;min-width:0;max-width:100%}
+.track{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 26px;list-style:none;padding:4px 3px 14px 23px;margin:0 0 22px}
+.track>li{display:flex;position:relative;flex:0 1 auto;width:fit-content;min-width:0;max-width:100%}
 .track>li+li:before{content:"→";position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:#96b9e7}
 .step,article,dl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:16px}
 .step{display:flex;min-height:150px;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-width:0;overflow-wrap:anywhere;color:white;text-decoration:none}
-.playbook-card{width:100%;border:1px solid var(--border);border-top:3px solid var(--accent);
+.playbook-card{max-width:100%;border:1px solid var(--border);border-top:3px solid var(--accent);
 border-radius:10px;background:var(--panel);overflow:hidden}
 .playbook-card .step{min-height:0;border:0;border-radius:0;background:transparent}
 .playbook-card .step:hover{background:#2a4370}
@@ -31,10 +31,9 @@ animation:status-pulse 2.4s ease-in-out 2}
 .playbook-card .badge,.milestone-row .milestone-dot{animation:none!important}}
 .bar-label{display:block;margin:0;padding:0 0 5px;font-size:12px;letter-spacing:.06em;color:#c5d9f6}
 .project-header .bar-label{padding:6px 4vw 0}
-.track>li{flex:1 1 29rem}
-.playbook-card{display:grid;grid-template-columns:minmax(6rem,1fr) minmax(0,2fr);align-content:start}
-.playbook-card .step{grid-column:1/-1;padding:10px 12px 6px}
-.playbook-card .status{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin:6px 12px 10px}
+.playbook-card{display:grid;grid-template-columns:auto minmax(0,max-content);align-content:start}
+.playbook-card .step{grid-column:1/-1;padding:8px 10px 4px}
+.playbook-card .status{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin:4px 6px 8px 10px}
 .playbook-card .milestone-list{grid-column:2;grid-row:2;min-width:0;padding:0 8px 8px}
 .milestone-list{list-style:none;margin:0;padding:0 8px 8px}
 .milestone-row{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-radius:5px;
