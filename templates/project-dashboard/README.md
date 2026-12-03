@@ -28,7 +28,7 @@ The template's schema location is relative to its location in this repository. W
 
 The Info Bar shows project identity. The Playbook Bar groups milestone status dots under each playbook. Its WORKFLOW button returns to the Framework overview and clockwise progress donut. The sidebar opens the charter, framework and workflow details.
 
-Not Run uses the default track color. First Run and In Progress use a bright green center band. Validated fills the segment bright green and Accepted fills it darker green. Needs Review has a yellow badge and muted yellow outer strip. Impacted has an orange badge and muted orange outer strip. New Info uses cyan. Center strips preserve the recorded progress under these dispositions.
+Not Run uses the default track color. First Run and In Progress use a bright green center band. Validated fills the segment bright green and Accepted fills it darker green. Needs Review has a yellow badge and muted yellow outer strip. Impacted has an orange badge and muted orange outer strip. New Info uses cyan. The outer strips blend 40% of their badge color with 60% light neutral (#EDF1F5), retaining brightness with reduced saturation. Center strips preserve the recorded progress under these dispositions.
 
 An impact assessment records New Info where project data first changes and Impacted on potentially affected work. Independent scopes keep their recorded progress color. Add the node's optional `change` element with its status and reason to show that assessment.
 

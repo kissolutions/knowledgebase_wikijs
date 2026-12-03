@@ -353,7 +353,8 @@ def progress_donut(root, nodes):
         normalized = state.lower().replace('-', ' ')
         color_key = 'accepted' if normalized == 'accepted with exceptions' else normalized
         rim, band = colors.get(color_key, (track, track))
-        status_rims = {'needs review': '#92865c', 'impacted': '#99765c', 'new info': '#63838f'}
+        # Blend 40% status color with 60% light neutral for a bright translucent tint.
+        status_rims = {'needs review': '#efe3b5', 'impacted': '#eecdb1', 'new info': '#bce1f0'}
         if normalized in status_rims:
             prior = workflow_state(node).lower().replace('-', ' ')
             prior = 'accepted' if prior == 'accepted with exceptions' else prior

@@ -146,7 +146,7 @@ class ReconciliationTests(unittest.TestCase):
         ET.SubElement(independent, NS + 'state', {'basis': 'declared'}).text = 'Validated'
         nodes = {'intake': node, 'independent': independent}
         gauge = progress_donut(self.root, nodes)
-        self.assertIn('#92865c', gauge)
+        self.assertIn('#efe3b5', gauge)
         self.assertIn('Needs Review · Previously Accepted', gauge)
         self.assertIn('Independent</strong><small>Validated</small>', gauge)
         self.assertNotIn('Prerequisite pending', gauge)
@@ -154,7 +154,7 @@ class ReconciliationTests(unittest.TestCase):
         ET.SubElement(node, NS + 'change', {'status': 'Impacted', 'reason': 'Scope changed'})
         self.assertEqual(display_state(node), 'Impacted')
         self.assertEqual(node.findtext(NS + 'state'), 'Accepted')
-        self.assertIn('#99765c', progress_donut(self.root, nodes))
+        self.assertIn('#eecdb1', progress_donut(self.root, nodes))
         self.assertIn('badge impacted status', workflow_cards(self.root, nodes))
 
 
