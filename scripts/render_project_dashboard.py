@@ -340,7 +340,7 @@ def progress_donut(root, nodes):
             f'<li><button class="progress-segment" data-page="node-{escape(key)}" data-tooltip="{prefix}{name} · {badge}">'
             f'<span class="progress-swatch" style="--progress-color:{band}" aria-hidden="true"></span>'
             f'<strong>{name}</strong><small>{badge}</small></button></li>')
-        if normalized in ('not run', 'first run', 'in progress'):
+        if normalized in ('not run', 'first run', 'in progress', 'needs review'):
             ghost = True
 
     rims = []
