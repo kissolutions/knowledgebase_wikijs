@@ -72,16 +72,18 @@ An XML label alone cannot establish an acceptance. Preserve the supporting evide
 
 Bind each recorded playbook state to the definition used on the project. Use the node’s existing `definition` for the file at an immutable repository revision and `version` for the playbook’s published version label when available. Pin the lifecycle or playbook that defines the milestone sequence as well as any separately versioned procedure whose state is tracked. For older entries with an unknown basis, record that uncertainty. An upstream revision prompts comparison. The PE can keep the project's adopted revision.
 
-Keep the project workflow node ID stable across reconciliations and archive the manifest revision before adopting a changed definition. Read display order and milestone designations from the adopted definition. Match by stable identity and scope. A reused number, title or list position alone cannot establish continuity.
+Use a readable name unique within the playbook. An existing process name such as `PROC-CTL-M2-INVENTORY` is sufficient. Update the name when the work it describes changes. The manifest’s existing node IDs serve as local links to project evidence.
 
-| Change in adopted definition | Treatment of project state |
-|---|---|
-| Milestone inserted | Give it a new project node ID. Its state starts unknown unless project evidence establishes a state. |
-| Milestone removed | Omit it from the active sequence. Preserve its state, acceptance and evidence in the previous manifest revision. Retain a historical node if active records still reference it. Never reuse its ID. |
-| Milestone moved or renumbered | Keep the same node ID and scoped acceptance when the work and criteria are equivalent. Update its display position. Review affected links if prerequisites changed. |
-| Scope or acceptance criteria changed, or identity is ambiguous | Preserve the earlier decision against its original revision and scope. Record a reconciliation finding for the PE and flag affected validations. Establish the state for the revised scope from applicable evidence. |
+When a revision adds, removes, renames, reorders or changes the scope of a milestone or playbook entry, its author must describe the change in the governing playbook’s changelog. Identify the revisions, map the affected old names and positions to the new ones, and briefly explain changes in purpose, inputs or acceptance criteria. A simple range covers a uniform sequence shift.
 
-For example, if a new milestone takes the M2 slot and Engineering Inventory moves to M3, the inventory evidence still belongs to the inventory node. The new M2 starts with its own ID. An earlier inventory acceptance can still be shown with its original scope and revision.
+**Illustrative changelog entry, v0.1 → v0.2.** Insert M2 “Source Readiness Review” after M1. Former M2 “Engineering Inventory” becomes M3 “Equipment and Point Inventory” and now takes the reviewed source list as input. Former M3–M6 become M4–M7 in their existing order with the same names and scope.
+
+During reconciliation, compare names and positions, read the changelog, and check the old and new definitions. Preserve the previous manifest revision and its scoped decisions. In the example:
+
+- The new M2 starts with unknown state until project evidence supports a judgment.
+- The renamed inventory milestone keeps its earlier acceptance evidence against the scope and revision reviewed. Flag its inventory completeness check for review because that check depends on the source list. Rerun it if its prior inputs no longer cover the reviewed list.
+- Carry the later milestones’ states and evidence through the sequence shift where their work and criteria still match. If a milestone was removed, retire it from the active sequence and preserve its history.
+- If the changelog or definitions leave a mapping or its effect on an acceptance unclear, record the specific question for the PE before carrying that decision forward.
 
 ## Validation badges
 
