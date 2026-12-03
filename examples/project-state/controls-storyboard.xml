@@ -69,7 +69,7 @@
   <workflow>
     <node id="intake" name="Source and Scope Intake" kind="playbook" version="0.1"
           definition="https://github.com/kissolutions/controls-engineering/blob/f9b9b1c501e28b92bfbb261b00268ee05051899d/docs/design-playbooks/processes/m1-source-scope-intake.md">
-      <state basis="declared">Not Run</state>
+      <state basis="declared">First Run</state>
     </node>
     <node id="scope-review" name="Source and Scope" kind="milestone">
       <state basis="declared">Not Run</state>
