@@ -340,3 +340,14 @@ not code or client requirements.
 
 {{Institutional observations, delivery model realities,
 value engineering behavior, and hard-earned lessons.}}
+
+
+## 16. Executable steps and satisfaction criteria
+
+Follow the core [step guidance and dispositions](../governance-and-doctrine/playbook-step-dispositions.md). Define each distinct action so a new designer can execute it and recognize satisfactory existing work.
+
+| Local ID | Action | Short description | What satisfies it | Expected output / authority |
+| --- | --- | --- | --- | --- |
+| S1 | {{Action}} | {{How and why}} | {{Check/criteria; how existing work can satisfy it}} | {{Output and decision authority}} |
+
+Project states and short results belong in the project's manifest, not this reusable definition. Record step state, active execution and a short outcome at official run closeout. Changelog changes to locally unique step names/IDs, sequence, purpose or criteria with enough mapping to reconcile prior work.

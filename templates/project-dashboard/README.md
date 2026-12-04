@@ -1,6 +1,6 @@
 # Project Dashboard template
 
-Version **0.2**, 2026-12-03, using the backwards-compatible v0.1 schema additions. The Project Dashboard renders projects using the core [Project State Manifest schema](../../schemas/project-state/project-state-v0.1.xsd). It supports each project's declared domains and workflow.
+Version **0.3**, 2026-12-03, using the backwards-compatible v0.1 schema additions. The Project Dashboard renders projects using the core [Project State Manifest schema](../../schemas/project-state/project-state-v0.1.xsd). It supports each project's declared domains and workflow.
 
 Open [PROJECT_DASHBOARD_TEMPLATE.html](PROJECT_DASHBOARD_TEMPLATE.html) as the initial dashboard. Instantiate [PROJECT_STATE_MANIFEST_TEMPLATE.xml](PROJECT_STATE_MANIFEST_TEMPLATE.xml) in approved project storage as `project-state.xml`, replace its project identity and generated-at timestamp, and add the project's actual dependencies, template version observations, workflow and evidence. The starter leaves unobserved information empty. Populate workflow nodes in display order, with explicit `supports` links from playbooks to their milestones.
 
@@ -20,7 +20,7 @@ Optional inputs provide the full charter and step descriptions.
 python scripts/render_project_dashboard.py /path/to/project-state.xml /path/to/project-dashboard.html --edr /path/to/charter.csv --playbooks /path/to/playbook-steps.json
 ```
 
-The charter accepts a label/value CSV or an EDR workbook with a Charter tab. Custom project labels and sections are rendered from the supplied populated rows. Workbook input requires `openpyxl`. The step JSON maps each playbook's exact `definition` URI to an ordered array of objects with `title`, `description` and `output`. Missing step summaries display as unavailable. Follow the [synthetic inputs](../../examples/project-state/) for their file shapes.
+The charter accepts a label/value CSV or an EDR workbook with a Charter tab. Custom project labels and sections are rendered from the supplied populated rows. Workbook input requires `openpyxl`. The step JSON maps each playbook's exact `definition` URI to an ordered array of objects with `id`, `title`, `description`, `output` and `satisfied_by`. Missing step summaries display as unavailable. Follow the [synthetic inputs](../../examples/project-state/) for their file shapes.
 
 The template's schema location is relative to its location in this repository. When moving the XML, update `xsi:schemaLocation` to the schema's actual location if using a validating editor. The renderer requires the v0.1 namespace and schema-version. Validate inputs against the XSD before issuing a dashboard.
 
@@ -43,3 +43,6 @@ The [controls storyboard](../../examples/project-state/project-dashboard.html) d
 Keep client data and generated project dashboards in approved project storage.
 
 Register the Engineering Data Register (EDR, formerly OIL) in Sources and set the project header’s `charter-source-ref` to its ID. The renderer then reads the registered Charter without a command-line override. Existing OIL filenames and the legacy `--oil` option are supported.
+
+
+Step details now display XML step state, Active now, short result and scoped change flags. Selecting a step shows satisfaction criteria and recorded context. IDs join project dispositions to the pinned definition; metadata without IDs retains its descriptions with no guessed states. Unrecorded steps show Not recorded, and unmapped XML records remain visible with a mapping-review prompt. Multiple active steps are supported and do not change the donut. See the [core directive](../../governance-and-doctrine/playbook-step-dispositions.md) and [synthetic step dashboard](../../examples/project-state/step-dashboard.html).

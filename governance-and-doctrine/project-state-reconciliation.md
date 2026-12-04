@@ -90,3 +90,8 @@ Trigger reconciliation after official runs and review dispositions, on project r
 The v0.1 XSD gains an optional workflow node `change` element and optional `project/@charter-source-ref`, `Evidence/@sha256` and `Source/@revision-sha256`. Existing v0.1 manifests continue to validate with the updated schema. Consumers using an earlier copy of the XSD need the updated schema before validating these attributes.
 
 Only blank contracts, reusable code and synthetic tests belong in public framework storage.
+
+
+## Step closeout and reconciliation
+
+Apply [Playbook step guidance and dispositions](playbook-step-dispositions.md) on official runs. Record affected step states and short results, set active on actual execution and clear it when work stops. Preserve previous verified results under scoped New Info/Impacted flags. Reconcile definition/step changes using local IDs, names, purpose and changelog mappings; no positional state transfer is allowed. The local file observer preserves step records and does not infer step verification or propagate failure by display order. Semantic step reconciliation remains an agent/PE assessment. Keep detailed financial evidence in organizational storage and return only financial check success/failure to the engineering project.

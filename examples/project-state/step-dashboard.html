@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synthetic project setup · Project dashboard</title><style>
+:root{color-scheme:dark;--bg:#111d33;--panel:#203556;--border:#6283b3;--accent:#42c9b2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:white;font:16px/1.5 system-ui,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:14px 4vw;border-bottom:1px solid var(--border)}
+header b,small{color:var(--accent)}header span{color:#d3dfee}.project{margin-left:auto}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--accent)}
+#menu,#close{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px 13px}
+#menu{font-size:24px;line-height:1.2}main{max-width:1250px;margin:auto;padding:26px 4vw 60px}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;margin:0 0 18px}h3,p{margin:4px 0}
+.track{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px 26px;list-style:none;padding:4px 3px 14px 23px;margin:0 0 22px}
+.track>li{display:flex;position:relative;flex:0 1 auto;width:fit-content;min-width:0;max-width:100%}
+.track>li+li:before{content:"→";position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:#96b9e7}
+.step,article,dl{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:16px}
+.step{display:flex;min-height:150px;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-width:0;overflow-wrap:anywhere;color:white;text-decoration:none}
+.playbook-card{max-width:100%;border:1px solid var(--border);border-top:3px solid var(--accent);
+border-radius:10px;background:var(--panel);overflow:hidden}
+.playbook-card .step{min-height:0;border:0;border-radius:0;background:transparent}
+.workflow-home{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.15;
+padding:4px 7px;border:1px solid #59769a;border-radius:10px;color:#edf5ff;background:#192b44;text-align:left}
+.workflow-home.active,.workflow-home:hover{background:#253f62;border-color:#94badf}
+.workflow-home strong{margin-bottom:7px}
+.workflow-home span{font-size:13px;color:#d2e2f6}
+.playbook-card .step:hover{background:#2a4370}
+.playbook-card.not-run{background:#353a42;color:#fff}
+.playbook-card.not-run{border-top-color:#7b8593}
+.playbook-card.not-run .badge{background:#272b32;color:#fff}
+.playbook-card.first-run .badge,.playbook-card.in-progress .badge{background:#185432;color:#e3ffed}
+.playbook-card.first-run .badge,.playbook-card.in-progress .badge,
+.milestone-row.first-run .milestone-dot,.milestone-row.in-progress .milestone-dot{
+animation:status-pulse 2.4s ease-in-out 2}
+@keyframes status-pulse{50%{box-shadow:0 0 0 4px #83eec15a}}
+@media(prefers-reduced-motion:reduce){
+.playbook-card .badge,.milestone-row .milestone-dot{animation:none!important}}
+.bar-label{display:block;margin:0;padding:0 0 5px;font-size:12px;letter-spacing:.06em;color:#c5d9f6}
+.project-header .bar-label{padding:6px 4vw 0}
+.playbook-card{display:grid;grid-template-columns:auto minmax(0,max-content);align-content:start}
+.playbook-card .step{grid-column:1/-1;padding:8px 10px 4px}
+.playbook-card .status{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin:4px 6px 8px 10px}
+.playbook-card .milestone-list{grid-column:2;grid-row:2;min-width:0;padding:0 8px 8px}
+.milestone-list{list-style:none;margin:0;padding:0 8px 8px}
+.milestone-row{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-radius:5px;
+background:transparent;padding:6px 8px;color:#ebf2fa;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.milestone-row:hover,.milestone-row.active{text-decoration:underline;text-underline-offset:3px}
+.milestone-dot{width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none;align-self:center}
+small,dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+.badge{background:#123a38;color:#8ee7d6;border-radius:20px;padding:2px 9px;font-size:14px}
+.badge.review{background:#f2ce54;color:#29230e}
+.badge.impacted{background:#ef964b;color:#2f1d0e}
+.badge.new-info{background:#72c8e9;color:#122c38}
+article{margin:10px 0;scroll-margin:12px}article:target{border-color:var(--accent)}
+dialog{position:fixed;inset:0 auto 0 0;margin:0;width:min(340px,95vw);height:100dvh;max-height:none;
+background:#0f1b31;color:white;border:0;border-right:1px solid var(--border);padding:22px 14px}
+dialog::backdrop{background:#050b16ab}#close{margin:0 0 14px}
+aside a,nav a{display:block;padding:8px;color:#d3dfee;text-decoration:none}nav a:hover,.step:hover{background:#2a4370}
+dl{display:flex;flex-wrap:wrap;gap:20px 36px}dt{color:#a9c9ed}dd{margin:3px 0}p{color:#d3dfee}
+@media(max-width:650px){.project{display:none}}
+@media(max-width:500px){.track{display:block;padding-left:3px}.track>li{display:block}
+.track>li+li:before{content:"↓";position:static;transform:none;display:block;padding-left:20px}.step{gap:2px;min-height:112px}}
+
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,.project-header,.pinned{flex:none}.pinned{background:#152640;border-bottom:1px solid var(--border);overflow:auto;max-height:38dvh;padding:10px 4vw}
+.pinned .track{margin:0;padding-bottom:2px}.project-header dl{margin:0;padding:10px 4vw;border:0;border-radius:0;background:#152640;gap:4px 22px}.project-header,.pinned{border-bottom:1px solid var(--border)}
+main{overflow:auto;width:100%;flex:1;margin:0 auto;min-height:0}.step.active{outline:2px solid var(--accent);outline-offset:-2px}
+.track .step{cursor:pointer;text-align:left}.toc{display:block;margin:4px 0;width:100%;border:0;border-radius:8px;text-align:left;background:none;padding:9px 12px}
+.toc b{color:var(--accent);font-size:13px;margin-right:10px}.toc.active,.toc:hover{background:#34528a;box-shadow:inset 3px 0 var(--accent)}
+.subnav{border-left:1px solid var(--border);margin:4px 0 10px 22px}.subnav button{color:#d3dfee;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;overflow:auto}.panel h2{margin:0 0 12px;font-size:20px}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:top;padding:8px;border-bottom:1px solid #41597c;font-size:14px}th{color:#cfe2fb}
+.charter td{white-space:pre-wrap}.charter th{width:32%}.section-row{background:#162942}
+.progress-layout{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.progress-donut{position:relative;display:grid;place-items:center;flex:0 1 176px;aspect-ratio:1}
+.progress-donut span{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.progress-rim{mask:radial-gradient(closest-side,transparent 66%,black 67% 99%,transparent 100%)}
+.progress-band{mask:radial-gradient(closest-side,transparent 76%,black 77% 89%,transparent 90%)}
+.progress-key{flex:1 1 15rem;list-style:none;margin:0;padding:0;min-width:0}
+.progress-segment{display:grid;grid-template-columns:12px minmax(0,1fr);gap:2px 8px;align-items:center;width:100%;background:transparent;border:0;padding:6px;text-align:left}
+.progress-segment:hover,.progress-segment.active,.progress-segment.segment-highlight{background:#2a4370}
+.progress-segment.segment-highlight{box-shadow:inset 3px 0 #79b9ff;border-radius:4px}
+.gauge-tooltip{position:fixed;z-index:10;pointer-events:none;max-width:min(240px,calc(100vw - 16px));
+background:#111d33;border:1px solid #7190ba;border-radius:6px;padding:7px 10px;font-size:13px;box-shadow:0 4px 12px #0005}
+.progress-segment strong{font-size:14px;overflow-wrap:anywhere}
+.progress-segment small{grid-column:2;color:#d3dfee;letter-spacing:0;text-transform:none}
+.progress-swatch{width:10px;height:10px;border-radius:50%;background:var(--progress-color);border:1px solid #6c82a3}
+.progress-note{margin-top:12px;font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.pinned{max-height:32dvh}}
+[hidden]{display:none!important}
+.play-detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-top:18px}
+.play-detail ol{margin:0;padding-left:24px}.play-detail li{margin-bottom:8px}
+.play-detail summary{display:block;cursor:pointer;border-radius:6px;padding:8px;list-style:none}
+.play-detail summary::-webkit-details-marker{display:none}
+.play-detail summary span{display:block;color:#d3dfee}
+.play-detail details[open] summary,.play-detail summary:hover{background:#34528a}
+.play-detail .step-badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.play-detail .step-badges span{display:inline-block;border:1px solid #8293ab;border-radius:12px;padding:1px 8px;font-size:12px}.play-detail .step-badges .step-active{color:#32f06b;border-color:#32f06b}.play-detail .step-badges .step-change{color:#efb17e}.play-detail .step-result{font-style:italic}.play-detail .panel{align-self:start}.play-detail h4{margin:12px 0 2px}
+@media(max-width:760px){.play-detail{grid-template-columns:1fr}}
+</style>
+<header><button id="menu" aria-label="Open dashboard navigation" aria-haspopup="dialog">⋮</button>
+<b>KIS <span>/ Project dashboard</span></b></header>
+<dialog id="drawer" aria-label="Dashboard navigation">
+<button id="close" aria-label="Close navigation">Close ×</button>
+<nav aria-label="Table of contents"><button class="toc" data-page="charter"><b>1</b>Project info</button>
+<button class="toc active" data-page="framework"><b>2</b>Framework</button>
+<div class="subnav"><button class="toc" data-page="node-setup">Project setup</button></div></nav></dialog>
+<section class="project-header" aria-labelledby="info-bar-label"><h2 class="bar-label" id="info-bar-label">Info Bar</h2><dl><div><dt>Project</dt><dd>Synthetic project setup</dd></div><div><dt>Project ID</dt><dd>DEMO-STEPS</dd></div><div><dt>Manifest revision</dt><dd>SYNTHETIC-01</dd></div><div><dt>Generated</dt><dd>2026-12-03T00:00:00Z</dd></div><div><dt>Core</dt><dd>knowledgebase_wikijs</dd></div></dl></section>
+<section class="pinned" id="workflow" aria-labelledby="playbook-bar-label">
+<h2 class="bar-label" id="playbook-bar-label">Playbook Bar</h2>
+<ol class="track"><li><button class="workflow-home active" data-page="framework" title="Framework Overview"><strong>WORKFLOW</strong><span>1 playbook</span><span>0 milestones</span></button></li><li><div class="playbook-card in-progress"><button class="step" data-page="node-setup"><strong>Project setup</strong></button><span class="badge status">In Progress</span></div></li></ol></section>
+<main tabindex="-1"><section id="charter" hidden><h1>Project charter</h1><p>Engineering Data Register (EDR) Charter has not been supplied.</p></section>
+<section id="framework"><h1>Framework</h1><div class="grid"><div class="panel"><h2>Framework templates</h2><table>
+<thead><tr><th>Template</th><th>Starting</th><th>In use</th><th>Last reconciled</th><th>Domain</th><th>File</th></tr></thead>
+<tbody></tbody></table></div><div class="panel"><h2>Open items recorded</h2><p><strong>—</strong> Issue</p><p><strong>—</strong> RFI</p><p><strong>—</strong> Punch</p></div>
+<div class="panel"><h2>Workflow progress</h2><div class="progress-layout"><div class="progress-donut" aria-hidden="true" data-segments="[{&quot;start&quot;: 0, &quot;end&quot;: 340.0, &quot;legend&quot;: 0}]"><span class="progress-rim" style="background:conic-gradient(from 190deg, #314468 0.000000deg 340.000000deg,transparent 340deg 360deg)"></span><span class="progress-band" style="background:conic-gradient(from 190deg, #32f06b 0.000000deg 340.000000deg,transparent 340deg 360deg)"></span></div><div class="gauge-tooltip" aria-hidden="true" hidden></div><ol class="progress-key" aria-label="Workflow progress, clockwise from the lower left"><li><button class="progress-segment" data-page="node-setup" data-tooltip="Project setup · In Progress"><span class="progress-swatch" style="--progress-color:#32f06b" aria-hidden="true"></span><strong>Project setup</strong><small>In Progress</small></button></li></ol></div></div></div></section><article id="node-setup" hidden><small>playbook</small><h3>Project setup</h3><p>In Progress · declared</p><div class="play-detail"><ol><li><details><summary><strong>S1 · Prepare project folder</strong><span>Locate the working project space and organize it for this scope.</span><span class="step-badges"><span class="step-status">Verified</span></span><span class="step-result">Existing folder verified</span></summary></details></li><li><details open><summary><strong>S2 · Prepare backgrounds</strong><span>Register the architectural sources and prepare the applicable backgrounds.</span><span class="step-badges"><span class="step-status">In Progress</span><span class="step-active">Active now</span></span><span class="step-result">Background setup partial</span></summary></details></li><li><details><summary><strong>S3 · Verify financial setup</strong><span>Request the shared organization financial check when required.</span><span class="step-badges"><span class="step-status">Verified</span></span><span class="step-result">Financial startup verified</span></summary></details></li><li><details><summary><strong>S4 · Check source coverage</strong><span>Confirm the received source set covers the intended work.</span><span class="step-badges"><span class="step-status">Verified</span><span class="step-change">Impacted</span></span><span class="step-result">Source coverage checked</span></summary></details></li></ol><aside class="panel"><div data-step-panel hidden><h3>S1 · Prepare project folder</h3><h4>What satisfies this step</h4><p>An existing correct project folder is verified, or a missing folder is created and checked.</p><h4>Expected output</h4><p>Verified working project folder</p><h4>Current disposition</h4><p>Verified</p><p>Existing folder verified</p><p>declared · Example designer · 2026-12-03T00:00:00Z</p><p>No step evidence references recorded.</p></div><div data-step-panel><h3>S2 · Prepare backgrounds</h3><h4>What satisfies this step</h4><p>Required source coverage and background setup are checked, with remaining gaps explicitly recorded.</p><h4>Expected output</h4><p>Reviewed source and background coverage</p><h4>Current disposition</h4><p>In Progress · Active now</p><p>Background setup partial</p><p>declared</p><p>No step evidence references recorded.</p></div><div data-step-panel hidden><h3>S3 · Verify financial setup</h3><h4>What satisfies this step</h4><p>The financial domain returns a successful verification for this scope. Project storage receives status only.</p><h4>Expected output</h4><p>Financial check success/failure only</p><h4>Current disposition</h4><p>Verified</p><p>Financial startup verified</p><p>declared</p><p>No step evidence references recorded.</p></div><div data-step-panel hidden><h3>S4 · Check source coverage</h3><h4>What satisfies this step</h4><p>The current source revision covers the reviewed scope or has a recorded disposition for gaps.</p><h4>Expected output</h4><p>Source coverage disposition</p><h4>Current disposition</h4><p>Verified</p><p>Source coverage checked</p><p>declared</p><p>Impacted · New background revision may change coverage</p><p>No step evidence references recorded.</p></div><h4>Playbook-level records</h4><p>Playbook version 0.1</p></aside></div></article></main>
+<script>
+const drawer = document.querySelector('#drawer');
+const main = document.querySelector('main');
+document.querySelectorAll('.play-detail').forEach(layout => {
+  const descriptions = [...layout.querySelectorAll('details')];
+  const panels = [...layout.querySelectorAll('[data-step-panel]')];
+  descriptions.forEach((description, index) => {
+    description.querySelector('summary').onclick = event => {
+      event.preventDefault();
+      descriptions.forEach((item, i) => item.open = i === index);
+      panels.forEach((panel, i) => panel.hidden = i !== index);
+    };
+  });
+});
+function gaugeAngle(x, y, radius) {
+  const distance = Math.hypot(x, y) / radius;
+  if (distance < .67 || distance >= 1) return null;
+  const clockwise = Math.atan2(x, -y) * 180 / Math.PI;
+  return (clockwise - 190 + 720) % 360;
+}
+document.querySelectorAll('.progress-layout').forEach(layout => {
+  const gauge = layout.querySelector('.progress-donut');
+  const tooltip = layout.querySelector('.gauge-tooltip');
+  const legend = [...layout.querySelectorAll('.progress-segment')];
+  const segments = JSON.parse(gauge.dataset.segments);
+  let highlighted = null;
+
+  function showSegment(event) {
+    const rect = gauge.getBoundingClientRect();
+    const angle = gaugeAngle(event.clientX - rect.left - rect.width / 2,
+                             event.clientY - rect.top - rect.height / 2, rect.width / 2);
+    const segment = angle === null ? null : segments.find(({start, end}) => angle >= start && angle < end);
+    const next = segment ? legend[segment.legend] : null;
+    if (next !== highlighted) {
+      highlighted?.classList.remove('segment-highlight');
+      next?.classList.add('segment-highlight');
+      highlighted = next;
+    }
+    tooltip.hidden = !next;
+    if (!next) return;
+
+    tooltip.textContent = next.dataset.tooltip;
+    tooltip.style.left = Math.max(8, Math.min(event.clientX + 12, innerWidth - tooltip.offsetWidth - 8)) + 'px';
+    const below = event.clientY + 12;
+    tooltip.style.top = (below + tooltip.offsetHeight < innerHeight - 8
+      ? below : Math.max(8, event.clientY - tooltip.offsetHeight - 12)) + 'px';
+  }
+  function clearSegment() {
+    highlighted?.classList.remove('segment-highlight');
+    highlighted = null;
+    tooltip.hidden = true;
+  }
+  gauge.addEventListener('pointermove', showSegment);
+  gauge.addEventListener('pointerleave', clearSegment);
+  gauge.addEventListener('pointercancel', clearSegment);
+});
+function openPage(id) {
+  for (const page of main.children) page.hidden = page.id !== id;
+  document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+  document.querySelector('#workflow').hidden = id === 'charter';
+  main.scrollTop = 0;
+}
+document.querySelector('#menu').onclick = () => drawer.showModal();
+document.querySelector('#close').onclick = () => drawer.close();
+drawer.onclick = e => {
+  if(e.target === drawer && e.clientX >= drawer.getBoundingClientRect().right) drawer.close();
+};
+document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => {
+  openPage(button.dataset.page);
+  if(drawer.open) drawer.close();
+  main.focus({preventScroll:true});
+});
+</script></html>

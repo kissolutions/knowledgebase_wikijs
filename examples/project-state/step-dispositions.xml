@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-state xmlns="urn:kis:project-state:0.1" schema-version="0.1"
+ revision="SYNTHETIC-01" generated-at="2026-12-03T00:00:00Z">
+  <!-- Synthetic training example, not a real project assessment. -->
+  <header><project id="DEMO-STEPS" name="Synthetic project setup"/>
+    <dependencies><core name="knowledgebase_wikijs"/></dependencies>
+  </header>
+  <workflow>
+    <node id="setup" name="Project setup" kind="playbook" definition="synthetic:project-setup-v0.1" version="0.1">
+      <state basis="declared">In Progress</state>
+      <steps>
+        <step id="S1" name="Project folder">
+          <state basis="declared" by="Example designer" as-of="2026-12-03T00:00:00Z">Verified</state>
+          <result>Existing folder verified</result>
+        </step>
+        <step id="S2" name="Backgrounds" active="true">
+          <state basis="declared">In Progress</state>
+          <result>Background setup partial</result>
+        </step>
+        <step id="S3" name="Financial setup">
+          <state basis="declared">Verified</state>
+          <result>Financial startup verified</result>
+        </step>
+        <step id="S4" name="Source coverage">
+          <state basis="declared">Verified</state>
+          <result>Source coverage checked</result>
+          <change status="Impacted" reason="New background revision may change coverage"/>
+        </step>
+      </steps>
+    </node>
+  </workflow>
+</project-state>

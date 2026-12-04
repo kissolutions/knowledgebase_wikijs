@@ -171,3 +171,12 @@ The archive's file inventory and checksums establish package integrity. The Proj
 - How should purpose-qualified blockers and incomplete source coverage appear visually?
 
 Manual local reconciliation is implemented. Scheduled reconciliation and production project migrations remain subject to project-specific setup.
+
+
+## Individual step dispositions — compatible v0.1 addition
+
+Follow [Playbook step guidance and dispositions](playbook-step-dispositions.md). A workflow node can contain optional `steps` with local `step` IDs, optional readable names, `active` flags, a constrained step `state`, a short `result`, scoped `change` and appropriate evidence references. Step states are Not Run, In Progress, Needs Review, Verified and Not Applicable. Missing state is unrecorded. Results are limited to 160 characters. Several steps can be active; no single current-step pointer or sequence-based completion is imposed.
+
+Steps remain inside their playbook/process and do not become donut nodes. The definition supplies instruction and satisfaction criteria; project XML supplies dispositions. Metadata joins by local ID against the pinned definition. IDs are unique within each node, not globally. Keep earlier definitions, changelog mappings and prior manifest revisions when a step changes. An optional change flag preserves previous verification while showing New Info or Impacted. Step verification never grants human milestone acceptance. Financial-step results stored in engineering projects remain success/failure only.
+
+The existing namespace/schema-version remains 0.1 for this additive pilot extension. Old manifests still validate with the updated schema. Validators using an older XSD need the updated file to accept steps. The [synthetic step example](../examples/project-state/step-dispositions.xml) illustrates the new fields without actual project data.

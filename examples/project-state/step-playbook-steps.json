@@ -1,0 +1,8 @@
+{
+  "synthetic:project-setup-v0.1": [
+    {"id":"S1","title":"Prepare project folder","description":"Locate the working project space and organize it for this scope.","satisfied_by":"An existing correct project folder is verified, or a missing folder is created and checked.","output":"Verified working project folder"},
+    {"id":"S2","title":"Prepare backgrounds","description":"Register the architectural sources and prepare the applicable backgrounds.","satisfied_by":"Required source coverage and background setup are checked, with remaining gaps explicitly recorded.","output":"Reviewed source and background coverage"},
+    {"id":"S3","title":"Verify financial setup","description":"Request the shared organization financial check when required.","satisfied_by":"The financial domain returns a successful verification for this scope. Project storage receives status only.","output":"Financial check success/failure only"},
+    {"id":"S4","title":"Check source coverage","description":"Confirm the received source set covers the intended work.","satisfied_by":"The current source revision covers the reviewed scope or has a recorded disposition for gaps.","output":"Source coverage disposition"}
+  ]
+}

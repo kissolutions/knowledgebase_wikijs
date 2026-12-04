@@ -103,7 +103,7 @@ background:#111d33;border:1px solid #7190ba;border-radius:6px;padding:7px 10px;f
 .play-detail summary::-webkit-details-marker{display:none}
 .play-detail summary span{display:block;color:#d3dfee}
 .play-detail details[open] summary,.play-detail summary:hover{background:#34528a}
-.play-detail .panel{align-self:start}.play-detail h4{margin:12px 0 2px}
+.play-detail .step-badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.play-detail .step-badges span{display:inline-block;border:1px solid #8293ab;border-radius:12px;padding:1px 8px;font-size:12px}.play-detail .step-badges .step-active{color:#32f06b;border-color:#32f06b}.play-detail .step-badges .step-change{color:#efb17e}.play-detail .step-result{font-style:italic}.play-detail .panel{align-self:start}.play-detail h4{margin:12px 0 2px}
 @media(max-width:760px){.play-detail{grid-template-columns:1fr}}
 """
 
@@ -431,20 +431,63 @@ def framework(root, nodes):
 <div class="panel"><h2>Workflow progress</h2>{progress_donut(root, nodes)}</div></div>"""
 
 
-def playbook_detail(definition, steps, records):
-    if not steps:
+def playbook_detail(definition, steps, records, node=None):
+    """Join project states to definition steps by local ID, never list position."""
+    states = list(node.findall(f'{NS}steps/{NS}step')) if node is not None else []
+    indexed = {step.get('id'): step for step in states}
+    if len(indexed) != len(states):
+        raise ValueError('Duplicate project step ID in one playbook')
+    ids = [step.get('id') for step in steps if step.get('id')]
+    if len(set(ids)) != len(ids):
+        raise ValueError('Duplicate definition step ID in one playbook')
+    rows = [(step, indexed.get(step.get('id'))) for step in steps]
+    rows += [({'id': step.get('id'), 'title': step.get('name') or step.get('id'),
+               'description': 'Definition mapping needs review.'}, step)
+             for step in states if step.get('id') not in ids]
+    if not rows:
         return '<p>Step descriptions are unavailable for this playbook revision.</p>' + records
-    entries = []
-    panels = []
-    for index, step in enumerate(steps):
-        title = escape(step['title'])
-        description = escape(step['description'])
-        output = escape(step['output'])
-        entries.append(f'<li><details{" open" if index == 0 else ""}><summary>'
-                       f'<strong>{title}</strong><span>{description}</span></summary></details></li>')
-        panels.append(f'<div data-step-panel{" hidden" if index else ""}><h3>{title}</h3>'
-                      f'<h4>Expected output</h4><p>{output}</p>'
-                      '<p>No project evidence recorded for this step.</p></div>')
+    active_index = next((i for i, (_, st) in enumerate(rows)
+                         if st is not None and st.get('active') in ('true', '1')), 0)
+    entries, panels = [], []
+    for index, (step, recorded) in enumerate(rows):
+        title = escape(step.get('title', step.get('id', 'Unnamed step')))
+        identifier = escape(step.get('id', ''))
+        title = (identifier + ' · ' + title) if identifier else title
+        description = escape(step.get('description', 'Description not supplied.'))
+        output = escape(step.get('output', 'Expected output not supplied.'))
+        criterion = escape(step.get('satisfied_by', 'Satisfaction criteria not supplied for this revision.'))
+        state = recorded.find(NS + 'state') if recorded is not None else None
+        status = (state.text or '').strip() if state is not None else ''
+        label = escape(status or 'Not recorded')
+        result = escape(recorded.findtext(NS + 'result') or '') if recorded is not None else ''
+        active = recorded is not None and recorded.get('active') in ('true', '1')
+        change = recorded.find(NS + 'change') if recorded is not None else None
+        badges = f'<span class="step-status">{label}</span>'
+        if active:
+            badges += '<span class="step-active">Active now</span>'
+        if change is not None:
+            badges += '<span class="step-change">' + escape(change.get('status', '')) + '</span>'
+        entries.append(f'<li><details{ " open" if index == active_index else ""}>'
+                       f'<summary><strong>{title}</strong><span>{description}</span>'
+                       f'<span class="step-badges">{badges}</span>'
+                       + (f'<span class="step-result">{result}</span>' if result else '')
+                       + '</summary></details></li>')
+        details = f'<h4>What satisfies this step</h4><p>{criterion}</p><h4>Expected output</h4><p>{output}</p>'
+        details += '<h4>Current disposition</h4><p>' + label + (' · Active now' if active else '') + '</p>'
+        details += '<p>' + (result or 'No short result recorded.') + '</p>'
+        if state is not None:
+            attribution = ' · '.join(filter(None, (state.get('basis'), state.get('by'), state.get('as-of'))))
+            details += '<p>' + escape(attribution) + '</p>'
+        if change is not None:
+            details += '<p>' + escape(change.get('status', '') + ' · ' + change.get('reason', '')) + '</p>'
+        evidence = recorded.findall(NS + 'evidence') if recorded is not None else []
+        for item in evidence:
+            details += '<p>Evidence · ' + escape(' · '.join(filter(None, (
+                item.get('source-ref'), item.get('record'), item.get('revision'), item.get('note'))))) + '</p>'
+        if not evidence:
+            details += '<p>No step evidence references recorded.</p>'
+        panels.append(f'<div data-step-panel{ " hidden" if index != active_index else ""}>'
+                      f'<h3>{title}</h3>{details}</div>')
     source = (f'<p><a href="{escape(definition, quote=True)}">Open pinned playbook</a></p>'
               if definition.startswith('https://') else '')
     return (f'<div class="play-detail"><ol>{"".join(entries)}</ol>'
@@ -511,7 +554,7 @@ def render(root, charter=None, playbooks=None, charter_error=None):
         records = "".join(f"<p>{escape(line)}</p>" for line in detail if line)
         if n.get('kind') == 'playbook':
             definition = n.get('definition', '')
-            records = playbook_detail(definition, playbooks.get(definition, []), records)
+            records = playbook_detail(definition, playbooks.get(definition, []), records, n)
         notes.append(f'<article id="{target}" hidden><small>{kind}</small><h3>{name}</h3>'
                      f'<p>{" · ".join([caption, *labels])}</p>{records}</article>')
     title = escape(project.get("name"))
