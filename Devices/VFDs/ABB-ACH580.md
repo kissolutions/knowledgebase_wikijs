@@ -1,50 +1,93 @@
 ---
-title: ABB ACH580 VFD — embedded fieldbus and BAS/PLC interface
+title: ABB ACH580 VFD and E-Clipse bypass
 page_type: hardware
 page_status: draft
 published: true
 tags: hardware, vfd, abb, bacnet, modbus
 ---
 
-# ABB ACH580 — fieldbus integration constraints
+# ABB ACH580 VFD
 
-## 0–3. Primary vendor facts
+## Overall
 
-The ACH580 HVAC control program's **embedded fieldbus (EFB)** on RS-485 supports **Modbus RTU**, **BACnet MS/TP** and **N2**, selected by configuration, rather than running several protocols on the same EFB port simultaneously. The protocol and related addressing/baud/points are configured in **parameter group 58**. Manufacturer source: ABB *ACH580 HVAC control program firmware manual*, **3AXD50000027537**, especially EFB interface/parameter group 58. [ABB ACH580 document index](https://library.e.abb.com/public/02fa7e659ce54142a533ee7e0c5846cf/LinkList_ACH580-01.html).
+### BACnet MS/TP setup with E-Clipse bypass
 
-Separate optional Ethernet fieldbus adapters can provide other protocols, subject to installed hardware, firmware and correct port/configuration:
+The ACH580 and E-Clipse bypass appear in the BAS as separate BACnet devices on one RS-485 trunk. Configure both nodes from the **E-Clipse bypass keypad**.
 
-- **FMBT-21:** Modbus/TCP adapter.
-- **FBIP-21:** BACnet/IP adapter.
-- **FEIP-21:** EtherNet/IP adapter (do not mistake FEIP-21 for FBIP-21).
+1. Connect the trunk to the bypass board at `X2-27` (B+), `X2-28` (A−), and `X2-29` (reference). See ABB Technical Note 067, Figure 1, for shield and termination settings.
+2. On the bypass keypad, set `9802 = 5` (BACnet) and match the trunk baud rate at `5804`.
+3. Give each node a unique MAC on the MS/TP trunk and a unique Device Instance ID across the BACnet network. ABB supports manager MAC addresses 1–127. Keep the assigned addresses within the trunk's Max Master setting.
+4. Power-cycle the package during commissioning to apply the settings. Discover both devices from the BAS, confirm each MAC and Device Instance ID, and read a status point from each device.
 
-**Design impact:** switching embedded RS-485 EFB from BACnet MS/TP to Modbus RTU for a PLC removes the direct BACnet MS/TP path on that EFB. If the BAS head-end needs the same values, provide an independently validated path via PLC gateway/integration or a supported separate adapter; don't silently assume dual-protocol EFB operation.
+**Field verified December 4, 2026.** KIS updated the address settings and confirmed separate BACnet access to the VFD and E-Clipse bypass.
 
-## BACnet MS/TP setup with E-Clipse bypass
+### Device Instance ID entry
 
-The VFD and bypass appear as two BACnet devices on one RS-485 trunk connected to the E-Clipse bypass board. Set up both nodes on the **E-Clipse bypass keypad**. On this package, Group 58 on the separate drive keypad is for the factory-configured link between the drive and the bypass.
+The same entry rules apply to both nodes:
 
-| BACnet node | Bypass keypad group | MS/TP MAC | Device instance low | Device instance high |
-| --- | --- | --- | --- | --- |
-| ACH580 drive (DV) | 58 | `5803` DV MAC ID | `5840` DV OB ID L | `5899` DV OB ID H |
-| E-Clipse bypass (BP) | 50 | `5003` BP MAC ID | `5040` BP OB ID L | `5099` BP OB ID H |
+| Assigned Device Instance ID | LO field | HI field |
+| --- | --- | --- |
+| 1–65,535 | Full instance ID | `0` |
+| 65,536–4,194,302 | Last four decimal digits | All preceding digits |
+| Example `71234` | `1234` | `7` |
 
-1. Connect the MS/TP trunk to bypass terminals `X2-27` (B+), `X2-28` (A−) and `X2-29` (reference). Verify shield and termination settings against ABB Technical Note 067, Figure 1. Set `9802 = 5` (BACnet) and match the trunk baud rate at `5804`.
-2. Assign each node a different MAC within the trunk's Max Master limit. ABB documents manager addresses 1–127. The bypass default of `256` falls outside this range. Give each node a unique BACnet Device instance across the entire BACnet network.
-3. For an instance from 1 through 65,535, enter the full value in the low field and set the high field to 0. For 65,536 through 4,194,302, enter the last four decimal digits in the low field and the preceding digits in the high field. For example, instance 71,234 uses low = 1234 and high = 7. Setting both fields to 0 uses that node's MAC as its instance.
-4. Power-cycle the package during commissioning to apply the communication changes. Discover both nodes from the BAS, confirm each MAC and Device instance, and read a point from each object list. For example, read VFD `AV1` (output frequency) and bypass `BV4` (system mode).
+Setting LO and HI to `0` uses that node's MS/TP MAC as its Device Instance ID.
 
-Parameter `1625` sets the scope of BACnet start and enable commands. ABB specifies `0` (Drive Only) for monitoring-only integration, with bypass status points still available. If the approved sequence calls for BACnet start and enable commands in both modes, `1` (System) routes those commands through the bypass node and follows the selected drive or bypass mode.
+### Integration checks
 
-Sources
+Confirm the installed model, firmware, adapters, parameter and object support, command ownership and priority, run-enable and fault-reset sources, STO, Hand and Bypass operation, and the response to network loss. Keep safety interlocks independent of supervisory communications unless the approved design and applicable code permit that dependency.
 
-- [ABB ACH580 E-Clipse bypass and packaged drive user manual, 3AXD50000289554 Rev C](https://library.e.abb.com/public/a8d8ce51a16e4deab6469e1d15bd7171/3AXD50000289554_en_C_ACH580%20E-Clipse%20and%20Packaged%20Bypass%20Hardware%20Manual%2C%20US.pdf?x-sign=I1HLYe%2FoqJorEK6ZF%2FpjVU8TQnSHFTv2enAVUGnW3h%2BkLgDjI08uV7aVJqctmrtj#page=93), parameter groups 50 and 58, embedded fieldbus setup, and BACnet object lists.
+### ABB references
+
+- [ACH580 HVAC control program firmware manual index](https://library.e.abb.com/public/02fa7e659ce54142a533ee7e0c5846cf/LinkList_ACH580-01.html), document 3AXD50000027537, Group 58 and embedded fieldbus.
+- [ACH580 E-Clipse bypass and packaged drive user manual, 3AXD50000289554 Rev C](https://library.e.abb.com/public/a8d8ce51a16e4deab6469e1d15bd7171/3AXD50000289554_en_C_ACH580%20E-Clipse%20and%20Packaged%20Bypass%20Hardware%20Manual%2C%20US.pdf?x-sign=I1HLYe%2FoqJorEK6ZF%2FpjVU8TQnSHFTv2enAVUGnW3h%2BkLgDjI08uV7aVJqctmrtj#page=93), Groups 50 and 58, embedded fieldbus setup, and BACnet object lists.
 - [ABB Technical Note 067, ACH580 E-Clipse bypass with BACnet, Rev B](https://library.e.abb.com/public/3a2785ad1e8e4ecc830d8dd1119ee0a2/LVD-EOTKN067U-EN_ACH580_E-Clipse_bypass_with_BACnet_RevB.pdf), pp. 1–2.
 
-## 15. Operational verification
+## VFD
 
-Confirm actual model, firmware, installed adapter modules, drive control location/priority, source of run-enable, fault reset, STO/hand/bypass interfaces, parameters and register/object support. Decide which device owns start commands and how loss of the selected network is handled. No safety interlock should depend solely on supervisory network communication unless approved design and code permit.
+### BACnet addressing on an E-Clipse package
 
-## 17. Status
+On the **E-Clipse bypass keypad**, use **Group 58** for the ACH580 VFD's BACnet address. Preserve the factory Group 58 settings on the separate drive keypad for the internal drive-to-bypass link.
 
-**Draft / EFB fact verified from ABB manual reference.** Physical port count, drive model option, communication maps and actual project ownership remain model-/installation-specific.
+| Setting | Parameter | Keypad label |
+| --- | --- | --- |
+| MS/TP MAC address | `5803` | DV MAC ID |
+| Device Instance ID LO | `5840` | DV OB ID L |
+| Device Instance ID HI | `5899` | DV OB ID H |
+
+Read `AV1` (output frequency) on the VFD node to verify the drive object list.
+
+### Embedded and optional fieldbus interfaces
+
+The ACH580 drive's own embedded RS-485 port can run one protocol at a time. Select Modbus RTU, BACnet MS/TP, or N2 in Group 58 on the drive. For an E-Clipse package, follow the bypass-keypad setup above for the shared BAS connection.
+
+If the same embedded port is assigned to Modbus RTU for a PLC, provide a separately validated path for BAS access, such as PLC integration through a gateway or a supported Ethernet adapter. Adapter support depends on the installed hardware and firmware.
+
+| Optional adapter | Protocol |
+| --- | --- |
+| FMBT-21 | Modbus TCP |
+| FBIP-21 | BACnet/IP |
+| FEIP-21 | EtherNet/IP |
+
+## E-Clipse bypass
+
+### BACnet addressing
+
+On the **E-Clipse bypass keypad**, use **Group 50** for the bypass module's BACnet address.
+
+| Setting | Parameter | Keypad label |
+| --- | --- | --- |
+| MS/TP MAC address | `5003` | BP MAC ID |
+| Device Instance ID LO | `5040` | BP OB ID L |
+| Device Instance ID HI | `5099` | BP OB ID H |
+
+The bypass MAC defaults to `256`, which falls outside the supported MS/TP manager range. Read `BV4` (system mode) on the bypass node to verify the bypass object list.
+
+### BACnet command routing
+
+Bypass parameter `1625` determines where BACnet start and enable commands go.
+
+| Value | Behavior |
+| --- | --- |
+| `0` Drive Only | Routes those commands to the VFD. ABB specifies this setting for BACnet monitoring with hardwired control. Bypass status points remain available. |
+| `1` System | Routes those commands through the bypass node to the selected Drive or Bypass mode. Use when the approved sequence calls for BACnet start and enable in both modes. |
