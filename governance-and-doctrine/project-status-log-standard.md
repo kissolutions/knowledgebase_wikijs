@@ -55,3 +55,10 @@ Before archiving, verify that the log's listed deliverable versions agree with t
 ## 5. Repository boundary
 
 Only blank templates, generic conventions and sanitized examples belong in the public framework repository. Keep populated logs and their project files in approved project storage. Do not copy client-identifying pilot content into the reusable template or proposal record.
+
+
+## Financial information boundary
+
+Engineering project status logs, including Current state, dated history, back-fill, correction entries and archive copies, record only financial verification success/failure, for example “Financial startup: Verified” or “Financial startup: Not Verified.” Keep fees, pricing, allocations, invoices, payment/collection details, sales-order numbers, payment-row references, financial workbook filenames/locations, proposal financial details and financial source links in organizational financial storage. Do not copy detailed financial findings into the engineering log or quote them in a correction. Engineering scope and technical decisions can still be recorded without commercial details.
+
+The normal append-only history rule does not require retaining information in the wrong information boundary. When the owner authorizes financial-data cleanup, redact the inappropriate details from the current log and add a brief neutral privacy-redaction entry without repeating removed values or identifiers. Preserve unrelated engineering history and acceptance authority. This updates the current working file only; provider version history and previously issued archives require separate authorized handling if historical removal is requested. Before a new handoff/archive, check the included log and derived project views for this boundary.

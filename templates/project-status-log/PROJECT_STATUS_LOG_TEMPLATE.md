@@ -2,7 +2,10 @@
 
 <!-- Blank framework template v1.0. Populate only in approved project storage.
      Save as project-status-log.md and list it with the project's other files.
-     Current state is editable; history is append-only after initial back-fill. -->
+     Current state is editable; history is append-only after initial back-fill.
+     Financial checks: success/failure only throughout this file, including history.
+     No fees, order IDs, payment references or financial source links.
+     Owner-authorized privacy cleanup may redact prior text with a neutral note. -->
 
 ## Current state
 
