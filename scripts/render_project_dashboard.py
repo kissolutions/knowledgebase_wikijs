@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from html import escape
 from pathlib import Path
+from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 
 NS = "{urn:kis:project-state:0.1}"
@@ -79,7 +80,7 @@ main{overflow:auto;width:100%;flex:1;margin:0 auto;min-height:0}.step.active{out
 .subnav{border-left:1px solid var(--border);margin:4px 0 10px 22px}.subnav button{color:#d3dfee;font-size:14px}
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;overflow:auto}.panel h2{margin:0 0 12px;font-size:20px}
 table{width:100%;border-collapse:collapse;text-align:left}td,th{vertical-align:top;padding:8px;border-bottom:1px solid #41597c;font-size:14px}th{color:#cfe2fb}
-.charter td{white-space:pre-wrap}.charter th{width:32%}.section-row{background:#162942}
+.charter a{color:var(--accent)}.charter td{white-space:pre-wrap}.charter th{width:32%}.section-row{background:#162942}
 .progress-layout{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
 .progress-donut{position:relative;display:grid;place-items:center;flex:0 1 176px;aspect-ratio:1}
 .progress-donut span{position:absolute;inset:0;border-radius:50%;pointer-events:none}
@@ -182,25 +183,45 @@ document.querySelectorAll('[data-page]').forEach(button => button.onclick = () =
 """
 
 
+def charter_link(label, value, target=None):
+    if label.upper() in {'MAP LINK', 'SLACK CHANNEL LINK'}:
+        url = target or value
+        try:
+            parsed = urlsplit(url)
+            if parsed.scheme in {'http', 'https'} and parsed.hostname:
+                return f'<a href="{escape(url, quote=True)}">{escape(value)}</a>'
+        except ValueError:
+            pass
+    return escape(value)
+
+
 def charter_table(path):
     if not path:
         return '<p>Engineering Data Register (EDR) Charter has not been supplied.</p>'
+    links = {}
     if path.suffix.lower() == '.csv':
         with path.open(encoding='utf-8-sig', newline='') as stream:
             rows = list(csv.reader(stream))
     else:
         from openpyxl import load_workbook
-        book = load_workbook(path, read_only=True, data_only=True)
+        book = load_workbook(path, data_only=True)
         try:
             sheet = next((s for s in book if s.title.strip().upper() == 'CHARTER'), None)
             if sheet is None:
                 raise ValueError('OIL workbook has no CHARTER tab')
-            rows = list(sheet.values)
+            # Use populated cells so formatted blank columns do not expand the Charter.
+            populated = [cell for cell in sheet._cells.values() if cell.value is not None]
+            width = max((cell.column for cell in populated), default=1)
+            height = max((cell.row for cell in populated), default=0)
+            rows = sheet.iter_rows(max_row=height, max_col=width, values_only=True) if height else ()
+            rows = list(rows)
+            links = {(cell.row, cell.column): cell.hyperlink.target
+                     for cell in populated if cell.hyperlink}
         finally:
             book.close()
     body = []
     sections = {'PROJECT CHARTER', 'CONTACTS', 'CODE ANALYSIS', 'PROJECT SCOPE', 'OTHER STUFF'}
-    for row in rows:
+    for row_number, row in enumerate(rows, 1):
         cells = [str(v).strip() if v is not None else '' for v in row]
         if not any(cells):
             continue
@@ -208,7 +229,8 @@ def charter_table(path):
         if label.upper() in sections and not any(values):
             body.append(f'<tr class="section-row"><th colspan="2">{escape(label)}</th></tr>')
         else:
-            content = '<br>'.join(escape(v) for v in values if v) or '—'
+            content = '<br>'.join(charter_link(label, value, links.get((row_number, column)))
+                                  for column, value in enumerate(values, 2) if value) or '—'
             body.append(f'<tr><th>{escape(label)}</th><td>{content}</td></tr>')
     return '<table class="charter">' + ''.join(body) + '</table>'
 
