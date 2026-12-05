@@ -220,7 +220,8 @@ def charter_table(path):
         finally:
             book.close()
     body = []
-    sections = {'PROJECT CHARTER', 'CONTACTS', 'CODE ANALYSIS', 'PROJECT SCOPE', 'OTHER STUFF'}
+    sections = {'PROJECT CHARTER', 'CONTACTS', 'STAKEHOLDER', 'STAKEHOLDERS',
+                'CODE ANALYSIS', 'PROJECT SCOPE', 'OTHER STUFF'}
     for row_number, row in enumerate(rows, 1):
         cells = [str(v).strip() if v is not None else '' for v in row]
         if not any(cells):
